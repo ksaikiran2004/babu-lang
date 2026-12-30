@@ -1,113 +1,216 @@
-# Babu Language Specification
-
-This document is the central record of Babu's language design. It distinguishes approved decisions from provisional guidance and questions that still require maintainer review. It is a living design document, not a compiler implementation plan.
+# BABU Language Specification
 
 ## Status
 
-Babu is in the Language Design phase. Specification development is the current milestone. Only items in **Confirmed decisions** are approved. Provisional recommendations are nonbinding, and unresolved questions must remain open until explicitly decided.
+This document records the agreed and unresolved language decisions. It is the current specification authority for future implementation work.
 
-## Confirmed decisions
+It distinguishes:
 
-- Language name: **Babu**
-- Tagline: **Telugu vaari computer bhasha**
-- Implementation language: **C++**
-- Syntax should follow Python as closely as practical for readability and simplicity. This does not mean copying Python wholesale; the confirmed block and statement rules below take precedence wherever they differ.
-- Code blocks use curly braces (`{}`), not indentation.
-- Ordinary statements end with semicolons (`;`), following C/C++/Java conventions.
-- The type system is statically typed, with compile-time type inference.
-- Variables are mutable by default.
-- Constants will be supported from the first version and use binding immutability: a constant cannot be reassigned after initialization, but an object or collection referenced by it may still be mutable. Deep immutability is not part of this decision.
-- An uninitialized variable must have an explicit type or another reliable way for the compiler to determine its type.
+1. **AGREED** — approved project decision
+2. **IMPLEMENTED** — present in the current C++17 MVP
+3. **UNRESOLVED** — requires an explicit future decision
+4. **ROADMAP** — planned, not implemented
 
-These decisions do not finalize keywords, variable declaration syntax, type annotation syntax, or other syntax not explicitly described here.
+## Purpose
 
-## Provisional recommendations
+BABU is a Telugu-inspired programming language. Keywords and identifiers use Latin-script transliteration or ordinary Latin identifiers so that users can type using a standard English keyboard. Strings and output preserve Unicode, including Telugu text.
 
-The following are process recommendations, not approved language behavior:
+BABU is not a direct translation of another language and is not intended to become a novelty language.
 
-- Resolve design topics in the order listed below, recording each approved decision and the rationale in the project decision log.
-- Evaluate proposals against readability, predictable behavior, simplicity, practical safety, and suitability for both learning and serious software development.
-- Use small illustrative examples to compare alternatives, but label them non-normative until the relevant syntax and semantics are approved.
+## Current implementation boundary
 
-No recommendation in this section selects keywords or exact syntax.
+The repository currently has an experimental C++17 interpreter MVP. It has a lexer, parser, direct evaluator, basic values, variable handling, arithmetic, output, and limited function support.
 
-## Variable semantics and constants
+The current MVP is **not** a compiler, standalone runtime, package manager, standard distribution, language server, editor extension, or complete development environment.
 
-The following analysis separates approved decisions from recommendations that remain provisional.
+## Agreed syntax
 
-### Approved decisions
+### General syntax
 
-- Variables are mutable by default. This supports straightforward reassignment, while making it easier for a value to change unexpectedly. Immutable-by-default variables would make change more explicit and can simplify reasoning, but may require more explicit opt-ins for ordinary updates.
-- Constants will be supported from the first version and use binding immutability: a constant cannot be reassigned after initialization, but an object or collection referenced by it may still be mutable. This does not establish deep immutability.
-- An uninitialized variable must have an explicit type or another reliable way for the compiler to determine its type. The meaning of “reliable” and the exact diagnostics remain open.
+- Ordinary statements end with semicolons (`;`).
+- Code blocks use curly braces (`{}`).
+- Keywords, type names, identifiers, and function names use Latin script.
+- Telugu script is supported in Unicode string literals and output, but is not required for language keywords or identifiers.
 
-### Provisional recommendations
+These general rules are consistent with the existing implementation and remain the agreed baseline.
 
-- Reassignment is permitted after a variable's type has been inferred. This supports normal state updates without requiring declaration syntax to be settled first.
-- A reassigned value must remain compatible with the variable's original inferred type. This preserves static guarantees and predictable use of the variable; the exact meaning of compatibility is unresolved.
-- Type inference occurs at compile time, as already confirmed. When available initializers or context do not determine a type, the recommendation is to require additional type information rather than guess a type. Whether that situation must always be resolved by an annotation, and how it is diagnosed, remain open.
-- Explicit type annotations should be permitted when inference is insufficient. This is a recommendation only; the annotation form and its relationship to declaration syntax are not selected.
+The language is intended to be statically typed. Every variable declaration must explicitly name its data type; compile-time inference must not replace the required declaration type. Other type inference and detailed checking rules remain unresolved.
 
-### Trade-offs to resolve
+### Variable declarations
 
-- **Default mutability:** Mutable-by-default behavior can feel direct and familiar, but requires care to track state changes. Immutable-by-default behavior can improve local reasoning and reduce accidental changes, but adds friction where updates are routine. The default is approved as mutable.
-- **Reassignment and type compatibility:** Allowing reassignment while preserving the inferred type gives variables a stable static type. Broader compatibility rules can be expressive but may make assignments less predictable; strict identity can be easier to explain but restrictive. No conversion, subtype, or compatibility policy is established.
-- **Insufficient inference information:** Inferring only from adequate compile-time information avoids arbitrary guesses. Requiring an annotation makes the programmer's intent explicit but adds typing; using surrounding context may reduce annotations but can make inference less local. No fallback type or exact failure policy is approved.
-- **Constants:** Binding immutability prevents reassignment of the constant itself while allowing a referenced object's or collection's contents to remain mutable. This avoids implying recursive freezing, but leaves questions such as whether initialization must be compile-time evaluable. Deep immutability is not approved and may be considered in future design.
-- **Explicit annotations:** Annotations can resolve ambiguity and communicate intent, while extensive annotation requirements can undermine the readability goal. The circumstances in which annotations are required or optional remain undecided.
+Every ordinary variable declaration requires an explicit data type.
 
-### Unresolved questions requiring approval
+```babu
+padam peru = "Sai";
+ankhe vayasu = 21;
+bagam CGPA = 7.67;
+akshar grade = 'A';
+```
 
-- Is reassignment allowed after type inference, and what exactly counts as type-compatible? Are conversions or other forms of compatibility permitted?
-- What qualifies as another reliable way for the compiler to determine an uninitialized variable's type? What should happen when no such information is available?
-- Must a constant's initializer be compile-time evaluable? Deep immutability is not part of the approved decision and remains a possible future design topic.
-- Beyond providing a type for an otherwise uninitialized variable, when may explicit type annotations be used? Their syntax remains unapproved.
+Variable declarations are mutable by default.
 
-## Primitive types: proposed v1 baseline
+### Agreed data types
 
-The choices in this section are the proposed design direction for review, not approved language rules. The existing confirmed decisions for static typing and compile-time type inference remain approved and are not downgraded by this proposal.
+| BABU type | Meaning | Current MVP implementation | Final status |
+|---|---|---|---|
+| `ankhe` | Integer | Similar to the internal 64-bit integer value | AGREED name; exact range remains unresolved |
+| `akshar` | Character | Not implemented | AGREED proposed type |
+| `padam` | String/text | String support exists | AGREED name; Unicode semantics remain unresolved |
+| `bagam` | Decimal/floating-point | Similar to C++ `double` | AGREED name; precision and exceptional values remain unresolved |
 
-### Proposed recommendations
+`ankhe`, `akshar`, `padam`, and `bagam` replace the old `astiram`/`stiram` ordinary declaration model.
 
-- Start with integer and floating-point numeric categories.
-- Recommend arbitrary-precision integers as the default integer category. This avoids a fixed upper bound on integer values, at the cost of potentially greater memory use and slower arithmetic than bounded machine integers.
-- Include one standard floating-point type initially. A single choice keeps the initial type system simpler, while leaving its precision, range, rounding, and exceptional-value behavior to be specified.
-- Include built-in text and boolean types.
-- Text supports Unicode, including Telugu. The exact encoding, normalization, equality, and text-operation rules remain to be specified.
-- Do not introduce a separate character type initially; individual characters are represented as strings. This simplifies the initial type set, while string length and indexing still need clear definitions.
-- Recommend Unicode code-point-based string indexing initially. Code points provide a consistent unit across Unicode text, but do not always correspond to a user-perceived character, such as a grapheme formed from multiple code points.
-- Defer optional types until the core type system is stable. This limits initial type-system complexity, while leaving representation and handling of absent values for a later design stage.
-- Keep compile-time type inference and static type checking as confirmed decisions; this proposed type baseline does not alter them.
+The new language syntax must not recognize or support `astiram`. Existing examples and tests using it must eventually be migrated, not kept working through a compatibility mode.
 
-### Unresolved primitive-type questions
+### Constants
 
-- What integer arithmetic, overflow, division, and conversion rules should apply, including operations that combine integers and floating-point values?
-- What precision, range, rounding behavior, and exceptional values should the single standard floating-point type have?
-- What Unicode encoding and normalization behavior should text use, and how should equality be defined?
-- How should indexing handle bounds, and what operations, if any, should work in grapheme clusters rather than code points?
-- What boolean operations and conversions are supported?
-- When will the core type system be considered stable enough to revisit optional types, and how should absent values be represented then?
+Use `stiram` as a modifier placed before the complete declaration.
 
-## Unresolved design topics
+```babu
+stiram ankhe MAX = 100;
+stiram padam peru = "Sai";
+```
 
-The topics below remain open. Their order is a suggested design sequence, not an approval of any particular design.
+Constants are immutable bindings. The exact behavior for mutable collection or object values remains unresolved until collection semantics are defined.
 
-1. **Variables and constants** — see the analysis and approval questions above; declaration and initialization syntax, scope, and name resolution also remain unresolved. Do not treat any declaration or type annotation form as selected.
-2. **Primitive types** — see the proposed v1 baseline and unresolved questions above; these recommendations await explicit approval.
-3. **Functions** — definition and call syntax, parameters, return behavior, overloading, and function values.
-4. **Conditions** — conditional forms, truth evaluation, and branch behavior.
-5. **Loops** — available iteration and repetition forms, loop control, and iteration semantics.
-6. **Operators** — operator set, precedence, associativity, and overloadability.
-7. **Collections** — collection kinds, literal and access syntax, mutability, and iteration behavior.
-8. **Classes** — whether classes are included, and any object, member, inheritance, or interface model.
-9. **Modules** — file/module boundaries, imports, visibility, and package relationships.
-10. **Error handling** — failure representation, propagation, recovery, and diagnostics behavior.
-11. **Statement and block rules** — the interaction of braces and semicolons with declarations, control-flow forms, empty statements, and any statement that is not ordinary. The confirmed decisions establish curly-brace blocks and semicolons for ordinary statements, but do not settle every boundary case.
+### Existing approved keywords
 
-## Scope and implementation boundary
+| Keyword | Meaning | Implementation status |
+|---|---|---|
+| `kriya` | Function declaration | IMPLEMENTED in the MVP, but parameter and return syntax remain MVP-level choices |
+| `pampu` | Return a value from a function | IMPLEMENTED in the MVP |
+| `chupi` | Output values | IMPLEMENTED in the MVP |
+| `stiram` | Constant modifier before an explicitly typed declaration | The current parser accepts a legacy inferred constant form only; the agreed modifier form is NOT IMPLEMENTED |
 
-This specification describes intended language behavior independently of compiler internals wherever practical. It does not authorize or define a lexer, parser, compiler, interpreter, runtime, backend, or standard library implementation. Such implementation work remains outside the current milestone.
+The current parser accepts the English aliases `fun` and `return` and inferred variable declarations. Those are implementation behavior only, not approved syntax or compatibility requirements. The new BABU syntax must not support `astiram`; existing examples and tests using it must eventually be migrated rather than preserved as a compatibility mode.
+
+### Functions
+
+The following resembles current MVP function syntax but is illustrative only; function parameter and return grammar is unresolved and this is not approved syntax:
+
+```babu
+kriya add(left: integer, right: integer) -> integer {
+    pampu left + right;
+}
+```
+
+The approved keyword intents are `kriya` for functions and `pampu` for returning values. Exact parameter syntax, type names, return syntax, overloading, recursion semantics, closures, and function values remain unresolved. The example uses current parser spellings and must not be treated as normative.
+
+### Strings and Unicode
+
+- String literals should support UTF-8 and Unicode text.
+- Telugu text can appear inside string literals.
+- Existing Telugu text inside output can be demonstrated as a string, for example:
+
+```babu
+chupi("నమస్కారం బాబు");
+```
+
+- Unicode identifier support is not agreed.
+- String indexing, grapheme behavior, normalization, equality, and escape rules are unresolved.
+- It is unresolved whether indexing and length use bytes, Unicode code points, or grapheme clusters.
+
+### Arithmetic
+
+The existing interpreter implements integer and floating-point arithmetic with `+`, `-`, `*`, `/`, `%`, unary `-`, and parentheses. String `+` concatenates strings.
+
+Exact numeric conversions, overflow behavior, arbitrary precision, division semantics, operator precedence, and floating-point exceptional-value behavior remain unresolved.
+
+Boolean values and logical operations are not implemented; their types, keywords, operators, and conversion rules remain unresolved. Optional values are also unresolved.
+
+### Conditions
+
+NOT IMPLEMENTED. Keyword and syntax choices require explicit approval.
+
+### Loops
+
+NOT IMPLEMENTED. Loop keywords and semantics require explicit approval.
+
+### Collections
+
+NOT IMPLEMENTED. Collection kinds, literals, mutability, indexing, and iteration remain unresolved.
+
+### Comments
+
+NOT IMPLEMENTED. Comment syntax remains unresolved.
+
+### Input
+
+NOT IMPLEMENTED. Input API and standard library ownership remain unresolved.
+
+### Modules and classes
+
+NOT IMPLEMENTED. Module/package and class/object semantics remain unresolved.
+
+### Error handling
+
+The current MVP returns filename, line, column, and a human-readable error for lexer and evaluator errors.
+
+A final exception, result, recovery, warning, and diagnostic format remains unresolved. Future implementations should preserve useful source locations and actionable messages.
+
+## Identifier rules
+
+- Identifiers use ordinary Latin letters, digits, and underscores in the MVP implementation.
+- Telugu script is not required for identifiers.
+- Unicode Latin names may be considered later, but are not agreed for MVP implementation.
+- Reserved keywords must be listed in one centralized source of truth before future parser expansion.
+
+## Scope and type semantics
+
+Variables are mutable by default. Reassignment should preserve a stable type.
+
+The following remain unresolved:
+
+- exact compatibility and conversion rules
+- block and function scope
+- declaration ordering and forward declarations
+- shadowing rules
+- initialization requirements
+- constant-initializer compile-time requirements
+- deep versus binding immutability
+- lifetime and garbage collection
+- whether values are copied or referenced
+
+## Implementation status summary
+
+### Implemented in the current MVP (not necessarily the approved syntax)
+
+- C++17 direct interpreter MVP
+- Lexer and parser/evaluator in `src/main.cpp`
+- integer, floating-point, and string literals
+- inferred mutable variables and constants using the current legacy declaration forms
+- arithmetic and string concatenation
+- `kriya`, `pampu`, `chupi`
+- limited function argument and return checking
+- UTF-8 strings
+- source line and column diagnostics
+- CLI execution of one source file
+
+### Agreed but not implemented
+
+- explicit variable declaration types `ankhe`, `akshar`, `padam`, `bagam`
+- character and decimal semantics as final language types
+- `stiram` as a modifier in explicit-type declarations
+- fully specified Unicode text behavior
+
+The current parser does not implement the agreed explicit-type declarations or modifier placement. Its acceptance of `astiram` is a mismatch to be removed, not a legacy mode to maintain.
+
+### Missing
+
+- conditions and loops
+- collections
+- comments
+- input
+- standard library
+- modules and imports
+- classes and objects
+- AST and separate semantic analysis
+- intermediate representation
+- compiler backend
+- runtime distribution
+- package/project tooling
+- editor and language-server tooling
 
 ## Change control
 
-An item becomes confirmed only through explicit maintainer approval and should then be recorded in [decisions.md](decisions.md) and reflected here. Until then, examples and recommendations are exploratory and non-normative.
+This specification and `AGENTS.md` govern future BABU syntax decisions. If implementation and specification differ, document the mismatch clearly; do not present implementation behavior as approved syntax or preserve `astiram` support.

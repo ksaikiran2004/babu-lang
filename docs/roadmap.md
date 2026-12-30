@@ -1,64 +1,50 @@
-# Roadmap
+# BABU Roadmap
 
-This roadmap reflects the current stage of the project and should be read as a design progression, not as a commitment to implementation before the necessary decisions are approved.
+This roadmap defines phased goals without imposing completion dates or claiming future work is complete.
 
-## Phase 1 - Language Design
+## Phase 1 — Reliable Telugu BABU language
 
-- Maintain and apply the approved language philosophy and design boundaries
-- Clarify intended audience and project goals
-- Define high-level language constraints and identity
-- Resolve open architecture questions before implementation
-- Determine the design process for syntax, semantics, and diagnostics without locking in premature choices
-- Keep undecided syntax, keywords, type-system details, memory management, runtime assumptions, and backend targets open until explicit approval
+- Finalize syntax and semantics, including unresolved decisions documented in [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md).
+- Improve parser and execution architecture; introduce clear parsing, semantic analysis, and diagnostics.
+- Implement explicit declarations using `ankhe`, `akshar`, `padam`, and `bagam`, with `stiram` exclusively as a constant modifier. Do not retain `astiram` support.
+- Build reliable variables, constants, functions, conditions, loops, collections, and other essential constructs.
+- Develop a useful standard library.
+- Create meaningful sample projects and automated tests; migrate existing examples/tests from rejected legacy syntax.
+- Decide the target execution architecture and runtime deliberately.
 
-## Phase 2 - Language Specification
+## Phase 2 — Independently usable BABU
 
-- Maintain the central specification of confirmed decisions, provisional recommendations, and unresolved questions
-- Resolve language behavior and syntax topic by topic through explicit review
-- Identify open runtime and type-system questions without assuming implementation details
-- Clarify compiler-first architecture assumptions
+- Standalone executable and installer.
+- Runtime and standard-library distribution.
+- CLI and project structure.
+- VS Code extension and language server.
+- Formatting, diagnostics, autocomplete, and IntelliSense.
+- Documentation and examples that help AI coding assistants use BABU effectively.
+- Reproducible build and release process.
 
-## Phase 3 - Core Compiler Infrastructure
+## Phase 3 — BABU Studio
 
-- Front-end architecture planning
-- AST and semantic analysis design
-- Intermediate representation strategy
-- Error handling and diagnostics framework
-- Compiler tooling and validation approach
+- Custom development environment.
+- Tutorials, challenges, XP, and achievements.
+- Integrated AI assistance.
 
-## Phase 4 - Language Features
+BABU Studio is a later phase, not a current implementation priority.
 
-- Variables
-- Strings
-- Numbers
-- Expressions
-- Conditions
-- Loops
-- Functions
+## Phase 4 — Regional-language expansion
 
-## Phase 5 - Advanced Features
+- Explore additional Indian-language frontends.
+- Reuse a shared language engine wherever practical.
+- Let users choose their preferred language frontend and editor.
+- Define language-specific syntax and conformance rather than assuming other languages share Telugu syntax.
 
-- Modules
-- Classes
-- Standard library
-- Package and distribution strategy
+Multilingual expansion is a later phase. Telugu remains the immediate priority.
 
-## Phase 6 - Tooling and Deployment
+## Immediate sequence
 
-- Documentation pipeline
-- Testing and conformance strategy
-- Package manager planning
-- IDE support
-- Language server support
-- Release and distribution process
-
-## Phase 7 - Future Expansion
-
-- Additional backends
-- Optimization work
-- Broader ecosystem tooling
-- Community contribution processes
-
-## Current milestone
-
-The current milestone is **Language Specification development**, within the Language Design phase. The [language specification](language-specification.md) records the approved foundational decisions and organizes remaining design work. Keywords, declaration syntax, type annotation syntax, and other unapproved details remain open for explicit review. This milestone does not authorize compiler, interpreter, lexer, parser, or runtime implementation.
+1. Keep the approved syntax and implementation reality unambiguous in documentation.
+2. Design a sound parser, AST, and semantic/type-checking architecture.
+3. Implement the agreed explicit-type declaration syntax and remove rejected legacy forms.
+4. Add conditions, loops, collections, and complete essential semantics with focused tests.
+5. Build the standard library, CLI, and standalone distribution.
+6. Add editor and AI-assistant tooling after syntax and diagnostics stabilize.
+7. Consider BABU Studio and regional-language frontends only in their later phases.

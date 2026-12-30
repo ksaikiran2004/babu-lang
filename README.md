@@ -1,21 +1,27 @@
-# Babu — Telugu vaari computer bhasha
+# BABU — Telugu vaari computer bhasha
 
-Babu is an experimental, Telugu-inspired programming language designed to explore a serious language identity grounded in readability, clarity, and practical developer experience. The project is intentionally not a direct Telugu translation of Python, Java, C++, or any other language. Instead, it aims to develop a coherent language philosophy and direction that can serve both beginners and professional developers.
+BABU is a Telugu-inspired programming language designed to make programming more accessible through familiar Telugu terminology expressed in Latin-script transliteration. The long-term goal is a complete, usable language with its own runtime, standard library, CLI, editor tools, AI-friendly documentation, and eventually BABU Studio. The project is intentionally not a direct Telugu translation of Python, Java, C++, or any other language. Instead, it aims to develop a coherent language philosophy and direction that can serve both beginners and professional developers.
 
 ## Current status
 
-Babu is experimental. The repository includes a small C++17 interpreter MVP
-for a deliberately provisional subset of the language; it is not production-ready.
+BABU is currently an experimental C++17 interpreter MVP. It is not production-ready, is not a complete compiler, and cannot yet be installed as an independent BABU distribution.
 
-Established direction:
-- Language name: Babu
-- Implementation language: C++
-- Development environment: GitHub Codespaces
-- Execution strategy: Compiler First
+The repository currently demonstrates:
 
-The exact MVP syntax is documented separately in
-[docs/mvp-syntax.md](docs/mvp-syntax.md). It is not approved language design and
-does not settle the open syntax questions in the specification.
+- lexer and parser/evaluator implementation
+- integer, floating-point, and string literals
+- mutable variables and constants in legacy MVP syntax
+- arithmetic and string concatenation
+- `kriya` functions
+- `pampu` return values
+- `chupi(...)` output
+- UTF-8 strings, including Telugu text
+- basic source-location diagnostics
+- a one-file command-line interface
+
+Conditions, loops, collections, comments, input, modules, classes, a standard library, AST/IR stages, native compilation, standalone distribution, language-server tooling, BABU Studio and regional-language expansion are not implemented.
+
+Read [docs/LANGUAGE_SPEC.md](docs/LANGUAGE_SPEC.md) for the current agreed syntax. [docs/mvp-syntax.md](docs/mvp-syntax.md) describes legacy implementation-only behavior and must not override the language specification.
 
 ## Build and run the MVP
 
@@ -34,29 +40,25 @@ make test
  Hyderabad`; the addition command prints `7 + 5 = 12`. `make test` runs the
  complete regression and demo suite.
 
-The MVP supports string and numeric literals, inferred mutable variables,
- The MVP supports string and numeric literals, inferred mutable declarations
- with `astiram`, constants with `stiram`, `kriya` functions and `pampu` returns,
- integer and floating-point arithmetic, string concatenation, and `chupi(...)`
- output. Statements use semicolons and blocks use braces. It preserves UTF-8
- string contents, including Telugu. Static type consistency is checked for
- variable reassignment and expression operations, with file/line/column
- diagnostics. Function parameter and return syntax and multi-value output remain
- provisional; details are in [docs/mvp-syntax.md](docs/mvp-syntax.md).
+The following shows agreed declarations, constants, and output syntax. It does not claim that the current interpreter accepts these declarations:
 
- It does not implement explicit type annotations for variables, conditions,
- loops, imports, or native-code compilation. The interpreter evaluates the
- supported syntax directly. Older provisional `fun`, `return`, and implicit
- first-assignment forms remain supported for existing programs.
+```babu
+padam peru = "Sai";
+ankhe vayasu = 21;
+bagam CGPA = 7.67;
+akshar grade = 'A';
 
-The [language specification](docs/language-specification.md) records confirmed
-decisions separately from provisional recommendations and unresolved questions;
-exact syntax and keywords remain under maintainer control. See the
-[roadmap](docs/roadmap.md) for the broader project direction.
+stiram ankhe MAX = 100;
+chupi("నమస్కారం");
+```
+
+The current parser does not yet support these explicit type declarations or `stiram` as a modifier before a typed declaration. It instead accepts older inferred-declaration syntax. That is legacy implementation behavior, not syntax to preserve: `astiram` must not be supported by the new language, and existing examples and tests using it are to be migrated.
+
+See the canonical [language specification](docs/LANGUAGE_SPEC.md) for agreed and unresolved syntax, and the [roadmap](docs/ROADMAP.md) for planned development.
 
 ## Purpose and vision
 
-Babu is meant to be a programming language with its own identity, shaped by Telugu cultural and linguistic sensibilities without sacrificing technical seriousness. The project values:
+BABU is intended to be a programming language with its own identity, shaped by Telugu cultural and linguistic sensibilities without sacrificing technical seriousness. The project values:
 - approachable design for learners and new developers
 - predictable language behavior
 - practical developer ergonomics
@@ -65,14 +67,14 @@ Babu is meant to be a programming language with its own identity, shaped by Telu
 
 ## Intended audience
 
-Babu targets a broad range of developers, including:
+BABU targets a broad range of developers, including:
 - beginners learning programming concepts
 - developers seeking a readable, expressive language
 - experienced engineers evaluating a language with a clear design philosophy
 
 ## Design position
 
-Babu’s approved language philosophy is:
+BABU’s approved language philosophy is:
 1. Balanced design: approachable for beginners while capable of supporting serious software development.
 2. Predictability over convenience: consistent, well-defined behavior without surprising implicit behavior.
 3. Simplicity with purpose: every feature must justify its complexity.
@@ -80,7 +82,7 @@ Babu’s approved language philosophy is:
 5. Progressive learning: support incremental learning without requiring beginners to understand every feature.
 6. Professional capability: design toward maintainable, testable, and deployable software.
 7. Independent identity: develop a coherent language rather than superficially imitating existing languages.
-8. Telugu-inspired design: Telugu identity must influence the language's philosophy and developer experience. Its specific expression remains undecided.
+8. Telugu-inspired design: Telugu identity must influence the language's philosophy and developer experience. Its wider cultural expression remains open.
 9. Long-term consistency: evaluate new features against established principles.
 
 The approved design boundaries are:
@@ -92,27 +94,32 @@ The approved design boundaries are:
 6. Implementation-independent design: specify language behavior independently of compiler internals wherever practical.
 7. Telugu identity without premature assumptions: develop a deliberate Telugu-inspired identity without prematurely deciding how it must appear in syntax or vocabulary.
 
-These principles and boundaries are now recorded as the approved design foundation for Babu. Further syntax and grammar details, keywords, detailed type-system rules, memory management, runtime architecture, and compiler backend remain unresolved.
+These principles and boundaries are the approved design foundation for BABU. Beyond the specifically agreed declaration types and keywords, detailed grammar, type rules, memory management, runtime architecture, and execution backend remain unresolved.
 
 ## Repository documentation
 
-- [docs/vision.md](docs/vision.md) — project vision, goals, and working design principles
-- [docs/language-specification.md](docs/language-specification.md) — central record of confirmed language decisions and open design topics
-- [docs/decisions.md](docs/decisions.md) — established decisions, proposed principles, and pending unresolved questions
-- [docs/roadmap.md](docs/roadmap.md) — current design and implementation roadmap
-- [docs/project-brief.md](docs/project-brief.md) — short project summary and current milestone
+- [AGENTS.md](AGENTS.md) — persistent instructions for future AI coding agents
+- [docs/LANGUAGE_SPEC.md](docs/LANGUAGE_SPEC.md) — current agreed syntax and unresolved language decisions
+- [docs/ROADMAP.md](docs/ROADMAP.md) — phased development roadmap
+- [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) — concise project and implementation context
+- [docs/mvp-syntax.md](docs/mvp-syntax.md) — legacy implementation-only MVP syntax
+- [docs/decisions.md](docs/decisions.md) — historical and current decision record
+- [docs/vision.md](docs/vision.md) — project philosophy and vision
 
 ## Design status
 
-The language specification and decisions document remain authoritative for
-approved design. The MVP makes narrow implementation choices only; see
-[docs/mvp-syntax.md](docs/mvp-syntax.md) for their provisional status and
-limitations.
+The agreed language specification, roadmap and project context are:
+
+- [docs/LANGUAGE_SPEC.md](docs/LANGUAGE_SPEC.md)
+- [docs/ROADMAP.md](docs/ROADMAP.md)
+- [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)
+
+Other documents may contain historical context or implementation-only details. In a conflict, the canonical documentation above should govern unless it is explicitly revised.
 
 ## Notes
 
 - The sample program in [examples/hello.babu](examples/hello.babu) demonstrates MVP behavior and is not a normative language specification.
-- Keyword design, syntax decisions, and implementation choices remain subject to explicit maintainer review.
+- Syntax beyond the decisions recorded in `docs/LANGUAGE_SPEC.md` remains subject to explicit maintainer review.
 - This project is experimental and should not be treated as production-ready software.
 
 ## License

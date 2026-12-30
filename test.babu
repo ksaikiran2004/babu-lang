@@ -1,0 +1,9 @@
+stiram language = "Babu";
+astiram name = "Sai Kiran";
+astiram a = 7;
+astiram b = 5;
+astiram total = a + b;
+
+chupi("Namaskaram, ", name);
+chupi("Bhasha: ", language);
+chupi("Addition: ", a, " + ", b, " = ", total);

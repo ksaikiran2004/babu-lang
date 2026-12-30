@@ -1,5 +1,23 @@
 # Decisions
 
+## Canonical redirect
+
+For the current agreed syntax and status, read [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md). For roadmap and project context, read [ROADMAP.md](ROADMAP.md) and [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+
+## Newly agreed variable and constant decisions
+
+- Ordinary variable declarations require explicit data types.
+- `ankhe` means integer.
+- `akshar` means character.
+- `padam` means string/text.
+- `bagam` means decimal/floating-point.
+- Variables are mutable by default.
+- `stiram` is a modifier for immutable constants.
+- All keywords and identifiers use Latin-script transliteration or ordinary Latin identifiers.
+- Telugu script is supported in Unicode strings and output, but is not required for keywords or identifiers.
+- The new language syntax must not recognize or support `astiram`; existing examples and tests using it are to be migrated rather than preserved through compatibility.
+- `kriya`, `pampu`, and `chupi` remain the existing function, return and output keywords.
+
 This document distinguishes between established project decisions, proposed working principles, and unresolved design questions.
 
 ## Established decisions
@@ -20,13 +38,13 @@ Development Environment: GitHub Codespaces
 Project Type: Programming Language
 
 ### D-006
-Execution Strategy: Compiler First
+Execution Strategy: An earlier project note said “Compiler First”; the current implementation is an interpreter MVP. The target execution/backend strategy remains unresolved.
 
 ### D-007
 Syntax Direction: Follow Python as closely as practical for readability and simplicity, with code blocks delimited by curly braces (`{}`) rather than indentation and ordinary statements terminated by semicolons (`;`).
 
 ### D-008
-Type System Direction: Static typing with compile-time type inference.
+The language is statically typed, and variable declarations require explicit types: `ankhe`, `akshar`, `padam`, and `bagam`. Type inference beyond those explicit declaration types remains unresolved.
 
 ### D-009
 Variable Mutability: Variables are mutable by default.
@@ -35,18 +53,18 @@ Variable Mutability: Variables are mutable by default.
 Constants: Constants will be supported from the first version and use binding immutability: a constant cannot be reassigned after initialization, but an object or collection referenced by it may still be mutable. Deep immutability is not part of this decision and remains a possible future design topic.
 
 ### D-011
-Uninitialized Variables: An uninitialized variable must have an explicit type or another reliable way for the compiler to determine its type. Exact syntax and the criteria for reliable type determination remain unresolved.
+`stiram` is used exclusively as a modifier for immutable constants. The agreed declaration forms are recorded in [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md).
 
-## Proposed primitive-type baseline (not approved)
+## Archived primitive-type proposals (superseded where they conflict)
 
-The following recommendations are a proposed v1 direction for review, not established decisions. See the [language specification](language-specification.md) for trade-offs and unresolved details.
+The following recommendations are historical proposals and do not override the agreed types in [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md).
 
 - Initial numeric categories: integer and floating-point; recommend arbitrary-precision integers by default and one standard floating-point type initially.
 - Include built-in text and boolean types; text supports Unicode, including Telugu.
-- Do not include a separate character type initially; individual characters are represented as strings.
+- The earlier proposal to omit a separate character type is superseded by agreed `akshar`.
 - Recommend Unicode code-point-based string indexing initially.
 - Defer optional types until the core type system is stable.
-- Static typing with compile-time type inference remains an approved decision recorded in D-008; this proposal does not change its status.
+- Compile-time type inference is not an approved requirement.
 
 ## Approved language philosophy
 
@@ -76,11 +94,11 @@ The following boundaries are also approved for Babu:
 
 ## Remaining syntax and type-system questions
 
-The foundational syntax direction and typing approach above are confirmed, but many details remain open. In particular, keywords, variable declaration syntax, type annotation syntax, detailed type rules, and full statement/block behavior have not been approved. See the [language specification](language-specification.md) for the structured list of unresolved topics.
+The explicit declaration types and listed keyword meanings are agreed. Function grammar, additional keywords, detailed type rules, and full statement/block behavior remain open. See [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md) for unresolved topics.
 
 ## Pending decisions
 
-The following areas remain unresolved and must be decided deliberately before implementation:
+The following areas remain unresolved and must be decided deliberately before implementing their corresponding features:
 
 - Further design decisions beyond the approved language philosophy and boundaries
 - Keywords and reserved words
@@ -99,4 +117,4 @@ The following areas remain unresolved and must be decided deliberately before im
 
 ## Important note
 
-The project has a confirmed Compiler First strategy, but the detailed compiler architecture, backend target, and runtime model remain undecided. These questions should be addressed only after language philosophy and architecture constraints are documented and approved.
+The implementation is currently an interpreter MVP. The target compiler/interpreter strategy, backend, and runtime model remain undecided.

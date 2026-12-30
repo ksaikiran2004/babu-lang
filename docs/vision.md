@@ -1,10 +1,16 @@
 # Vision
 
-## Why Babu?
+> The canonical project context is [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), and the canonical syntax is [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md).
+
+## Why BABU?
 
 Babu is an experimental programming language created from a Telugu perspective. The project exists to explore a language with its own identity, clear design intent, and practical value for modern software development.
 
-The goal is not to translate existing programming languages into Telugu, nor to imitate Python, Java, C++, or any other language with superficial changes. Babu aspires to be a coherent language with its own philosophy, strengths, and design constraints.
+BABU should make programming accessible through familiar Telugu terminology while remaining practical to type with a standard English keyboard. It aims to support meaningful projects, independent distribution, a runtime, standard library, CLI, editor tooling, AI coding assistants, and eventually BABU Studio.
+
+The immediate priority is a reliable Telugu implementation. BABU Studio and additional regional-language support are later phases.
+
+The goal is not to translate existing programming languages into Telugu, nor to imitate Python, Java, C++, or any other language with superficial changes. BABU aspires to be a coherent language with its own philosophy, strengths, and design constraints.
 
 ## Goals
 
@@ -21,7 +27,6 @@ The goal is not to translate existing programming languages into Telugu, nor to 
 - Blindly translating English-language keywords or concepts into Telugu
 - Becoming a joke language or novelty project
 - Copying an existing language with minor cosmetic changes
-- Beginning implementation before the language design principles are sufficiently documented
 
 ## Approved language philosophy
 
@@ -49,8 +54,12 @@ The following boundaries are also approved for Babu:
 6. Implementation-independent design: specify language behavior independently of compiler internals wherever practical.
 7. Telugu identity without premature assumptions: develop a deliberate Telugu-inspired identity without prematurely deciding how it must appear in syntax or vocabulary.
 
-These principles and boundaries are the project’s approved design foundation. They are not a substitute for the eventual language specification, and they do not finalize syntax, grammar, keywords, type-system rules, memory management, runtime architecture, or compiler backend decisions.
+These principles and boundaries are the project’s approved design foundation. Explicit declaration types and the `stiram` constant modifier are also agreed in [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md). Other grammar, detailed type semantics, memory management, runtime architecture, and execution backend decisions remain unresolved.
+
+BABU keywords and identifiers use Latin-script transliteration or ordinary Latin identifiers; Telugu text is supported in Unicode strings and output.
 
 ## Current status
 
-Babu is intentionally in the language design phase. Syntax, keywords, type-system decisions, runtime assumptions, memory model choices, and backend targets remain open and must be approved explicitly before they become formal project decisions.
+BABU currently has an experimental C++17 interpreter MVP with lexer, parser/evaluator, basic values, arithmetic, output and limited function support. It is not yet a complete language, standalone runtime or compiler.
+
+Several syntax and architecture decisions remain unresolved, but the explicit Telugu-transliterated declaration syntax is now agreed: `ankhe`, `akshar`, `padam`, `bagam`, and `stiram` as a constant modifier.

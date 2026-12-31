@@ -1,8 +1,8 @@
-stiram language = "Babu";
-astiram name = "Sai Kiran";
-astiram a = 7;
-astiram b = 5;
-astiram total = a + b;
+stiram padam language = "Babu";
+padam name = "Sai Kiran";
+ankhe a = 7;
+ankhe b = 5;
+ankhe total = a + b;
 
 chupi("Namaskaram, ", name);
 chupi("Bhasha: ", language);

@@ -1,0 +1,73 @@
+{
+  "scopeName": "source.babu",
+  "patterns": [
+    {"include": "#comments"},
+    {"include": "#strings"},
+    {"include": "#chars"},
+    {"include": "#numbers"},
+    {"include": "#keywords"},
+    {"include": "#types"},
+    {"include": "#operators"},
+    {"include": "#punctuation"}
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {"name":"comment.line.double-slash.babu","match":"//.*$"},
+        {"name":"comment.block.babu","begin":"/\\*","end":"\\*/"}
+      ]
+    },
+    "strings": {
+      "patterns": [{
+        "name": "string.quoted.double.babu",
+        "begin": "\"",
+        "end": "\"",
+        "patterns": [{
+          "name": "constant.character.escape.babu",
+          "match": "\\\\(?:[nrt\\\\\"\\\\])"
+        }]
+      }]
+    },
+    "chars": {
+      "patterns": [{
+        "name": "string.quoted.single.babu",
+        "begin": "'",
+        "end": "'",
+        "patterns": [{
+          "name": "constant.character.escape.babu",
+          "match": "\\\\(?:[nrt\\\\\"'])"
+        }]
+      }]
+    },
+    "numbers": {
+      "patterns": [{
+        "name": "constant.numeric.babu",
+        "match": "\\b(?:[0-9][0-9_]*(?:\\.[0-9][0-9_]*)?)\\b"
+      }]
+    },
+    "keywords": {
+      "patterns": [{
+        "name": "keyword.control.babu",
+        "match": "\\b(?:nijam|abaddham|sunyam|stiram|aite|kakapothe|unnanta_varaku|cheyi|prati|aapu|konasaagu|ennuko|sandarbham|saadharanam|kriya|ivvu|chupi|pampu|read_line|to_ankhe|to_baagam|to_pedda_baagam|to_padam|length|substring|contains)\\b"
+      }]
+    },
+    "types": {
+      "patterns": [{
+        "name": "storage.type.babu",
+        "match": "\\b(?:nijama|ankhe|baagam|pedda_baagam|akshar|padam|khaali)\\b"
+      }]
+    },
+    "operators": {
+      "patterns": [{
+        "name": "keyword.operator.babu",
+        "match": "(?:->|&&|\\|\\||==|!=|<=|>=|<|>|!|\\+|-|\\*|/|%|=|\\+=|-=|\\*=|/=|%=)"
+      }]
+    },
+    "punctuation": {
+      "patterns": [{
+        "name": "punctuation.separator.babu",
+        "match": "(?:[(){};,:\\[\\]])"
+      }]
+    }
+  }
+}

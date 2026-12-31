@@ -18,10 +18,12 @@ The repository currently demonstrates:
 - UTF-8 strings, including Telugu text
 - basic source-location diagnostics
 - a one-file command-line interface
+- a C++ JSON-RPC language server for current-MVP diagnostics, completion, hover and definitions
+- a VS Code extension with `.babu` recognition, syntax highlighting, LSP support and a real Run button
 
 Conditions, loops, collections, comments, input, modules, classes, a standard library, AST/IR stages, native compilation, standalone distribution, language-server tooling, BABU Studio and regional-language expansion are not implemented.
 
-Read [docs/LANGUAGE_SPEC.md](docs/LANGUAGE_SPEC.md) for the current agreed syntax. [docs/mvp-syntax.md](docs/mvp-syntax.md) describes legacy implementation-only behavior and must not override the language specification.
+The authoritative normative Version 1 language contract is [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md). The current C++ interpreter is an older MVP and does not implement that full V1 contract. [docs/mvp-syntax.md](docs/mvp-syntax.md) records current interpreter behavior only.
 
 ## Build and run the MVP
 
@@ -40,12 +42,37 @@ make test
  Hyderabad`; the addition command prints `7 + 5 = 12`. `make test` runs the
  complete regression and demo suite.
 
+ Build the language server:
+
+ ```sh
+ make lsp
+ python tools/lsp_test.py
+ ```
+
+ On a Windows C++17 toolchain that lacks C++17 `<filesystem>`, use a compiler that provides it:
+
+ ```sh
+ make lsp CXX="C:/msys64/ucrt64/bin/g++.exe"
+ ```
+
+ Build and package the VS Code extension:
+
+ ```sh
+ cd vscode-extension
+ npm install
+ npm run compile
+ npm test
+ npm run package
+ ```
+
+ Install the generated `vscode-extension/babu-lang-0.1.0.vsix` in VS Code. Open a `.babu` file and use the visible Run button, Ctrl+F5, or right-click Run.
+
 The following shows agreed declarations, constants, and output syntax. It does not claim that the current interpreter accepts these declarations:
 
 ```babu
 padam peru = "Sai";
 ankhe vayasu = 21;
-bagam CGPA = 7.67;
+baagam CGPA = 7.67;
 akshar grade = 'A';
 
 stiram ankhe MAX = 100;
@@ -54,7 +81,7 @@ chupi("నమస్కారం");
 
 The current parser does not yet support these explicit type declarations or `stiram` as a modifier before a typed declaration. It instead accepts older inferred-declaration syntax. That is legacy implementation behavior, not syntax to preserve: `astiram` must not be supported by the new language, and existing examples and tests using it are to be migrated.
 
-See the canonical [language specification](docs/LANGUAGE_SPEC.md) for agreed and unresolved syntax, and the [roadmap](docs/ROADMAP.md) for planned development.
+See [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md), [STANDARD_LIBRARY.md](STANDARD_LIBRARY.md), and [DIAGNOSTICS.md](DIAGNOSTICS.md) for the normative V1 contract. Current interpreter behavior is documented in [docs/mvp-syntax.md](docs/mvp-syntax.md).
 
 ## Purpose and vision
 
@@ -99,9 +126,11 @@ These principles and boundaries are the approved design foundation for BABU. Bey
 ## Repository documentation
 
 - [AGENTS.md](AGENTS.md) — persistent instructions for future AI coding agents
-- [docs/LANGUAGE_SPEC.md](docs/LANGUAGE_SPEC.md) — current agreed syntax and unresolved language decisions
-- [docs/ROADMAP.md](docs/ROADMAP.md) — phased development roadmap
-- [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) — concise project and implementation context
+- [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md) — normative Version 1 language contract
+- [STANDARD_LIBRARY.md](STANDARD_LIBRARY.md) — normative Version 1 built-ins
+- [DIAGNOSTICS.md](DIAGNOSTICS.md) — normative diagnostics
+- [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) — project context
+- [docs/roadmap.md](docs/roadmap.md) — historical roadmap
 - [docs/mvp-syntax.md](docs/mvp-syntax.md) — legacy implementation-only MVP syntax
 - [docs/decisions.md](docs/decisions.md) — historical and current decision record
 - [docs/vision.md](docs/vision.md) — project philosophy and vision
@@ -110,16 +139,17 @@ These principles and boundaries are the approved design foundation for BABU. Bey
 
 The agreed language specification, roadmap and project context are:
 
-- [docs/LANGUAGE_SPEC.md](docs/LANGUAGE_SPEC.md)
-- [docs/ROADMAP.md](docs/ROADMAP.md)
-- [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)
+- [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md)
+- [STANDARD_LIBRARY.md](STANDARD_LIBRARY.md)
+- [DIAGNOSTICS.md](DIAGNOSTICS.md)
+- [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)
 
 Other documents may contain historical context or implementation-only details. In a conflict, the canonical documentation above should govern unless it is explicitly revised.
 
 ## Notes
 
 - The sample program in [examples/hello.babu](examples/hello.babu) demonstrates MVP behavior and is not a normative language specification.
-- Syntax beyond the decisions recorded in `docs/LANGUAGE_SPEC.md` remains subject to explicit maintainer review.
+- Syntax beyond the decisions recorded in `LANGUAGE_SPEC.md` remains subject to explicit maintainer review.
 - This project is experimental and should not be treated as production-ready software.
 
 ## License

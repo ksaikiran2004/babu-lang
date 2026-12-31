@@ -2,135 +2,199 @@
 set -euo pipefail
 
 binary=${1:-./babu}
-temporary_directory=$(mktemp -d)
-trap 'rm -rf "$temporary_directory"' EXIT
+temporary_directory=.babu-test-tmp
+mkdir -p "$temporary_directory"
+trap 'rm -f "$temporary_directory/case.babu"; rmdir "$temporary_directory" 2>/dev/null || true' EXIT
 source_file="$temporary_directory/case.babu"
 
-fail() {
-    printf 'FAIL: %s\n' "$1" >&2
-    exit 1
-}
+fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 
 run_case() {
-    local name=$1
-    local source=$2
-    local expected=$3
+    local name=$1 source=$2 expected=$3 actual
     printf '%s\n' "$source" > "$source_file"
-    local actual
     actual=$("$binary" "$source_file") || fail "$name: interpreter exited with an error"
-    [[ "$actual" == "$expected" ]] || {
-        printf 'FAIL: %s\nExpected:\n%s\nActual:\n%s\n' "$name" "$expected" "$actual" >&2
-        exit 1
-    }
+    actual=${actual//$'\r'/}
+    [[ "$actual" == "$expected" ]] || fail "$name: expected '$expected', got '$actual'"
     printf 'PASS: %s\n' "$name"
 }
 
 run_file_case() {
-    local name=$1
-    local file=$2
-    local expected=$3
-    local actual
+    local name=$1 file=$2 expected=$3 actual
     actual=$("$binary" "$file") || fail "$name: interpreter exited with an error"
-    [[ "$actual" == "$expected" ]] || {
-        printf 'FAIL: %s\nExpected:\n%s\nActual:\n%s\n' "$name" "$expected" "$actual" >&2
-        exit 1
-    }
+    actual=${actual//$'\r'/}
+    [[ "$actual" == "$expected" ]] || fail "$name: expected '$expected', got '$actual'"
     printf 'PASS: %s\n' "$name"
 }
 
 run_error_case() {
-    local name=$1
-    local source=$2
-    local expected=$3
+    local name=$1 source=$2 expected=$3 actual
     printf '%s\n' "$source" > "$source_file"
-    local actual
     if actual=$("$binary" "$source_file" 2>&1); then
         fail "$name: expected the interpreter to reject the source"
     fi
-    [[ "$actual" == *"$expected"* ]] || {
-        printf 'FAIL: %s\nExpected diagnostic containing:\n%s\nActual:\n%s\n' \
-            "$name" "$expected" "$actual" >&2
-        exit 1
-    }
+    actual=${actual//$'\r'/}
+    printf '%s\n' "$actual" | grep -Fq -- "$expected" ||
+        fail "$name: expected '$expected', got '$actual'"
     printf 'PASS: %s\n' "$name"
 }
 
-run_case "output and UTF-8 text" \
+run_case "V1 output and UTF-8" \
     'chupi("Namaskaram Babu"); chupi("నమస్కారం బాబు");' \
     "$(printf 'Namaskaram Babu\nనమస్కారం బాబు')"
 
-run_case "arithmetic and precedence" \
-    'chupi(2 + 3 * 4); chupi((2 + 3) * 4); chupi(7 / 2); chupi(9 % 4);' \
-    "$(printf '14\n20\n3.5\n1')"
+run_case "V1 explicit typed declarations and literals" \
+    'ankhe count=3; count=count+4; nijama ready=nijam; akshar letter='\''A'\''; padam greeting="Namaste"; chupi(count,ready,letter,greeting);' \
+    '7 nijam A Namaste'
 
-run_case "inferred variables, reassignment, strings, and braces" \
-    '{ count = 3; count = count + 4; greeting = "Babu"; greeting = greeting + "!"; chupi(count); chupi(greeting); }' \
-    "$(printf '7\nBabu!')"
+run_case "V1 condition" \
+    'ankhe x=0; aite(x==0){x=3;} kakapothe{x=9;} chupi(x);' \
+    '3'
 
-run_error_case "incompatible assignment with source location" \
-    $'count = 1;\ncount = "one";' \
-    ':2:1: error: cannot assign string to integer variable'
+run_case "V1 while loop" \
+    'ankhe i=0; unnanta_varaku(i<3){i=i+1;} chupi(i);' \
+    '3'
 
-run_error_case "missing semicolon diagnostic" \
-    'chupi("missing semicolon")' \
-    ":2:1: error: expected ';' after statement"
+run_case "V1 do-while loop" \
+    'ankhe i=0; cheyi{i=i+1;} unnanta_varaku(i<3); chupi(i);' \
+    '3'
 
-run_case "typed function and multiple arguments" \
-    $'fun add(left: integer, right: integer) -> integer {\n return left + right;\n}\nchupi(add(3, 4));' \
-    '7'
+run_case "V1 for loop" \
+    'ankhe total=0; prati(ankhe i=0;i<3;i=i+1){total=total+i;} chupi(total);' \
+    '3'
 
-run_case "inferred return, nested call, and local scope" \
-    $'outer = 90;\nfun increment(value: integer) { local = value + 1; outer = 7; return local; }\nfun twice(value: integer) { return increment(increment(value)); }\nchupi(twice(3));\nchupi(outer);' \
-    "$(printf '5\n90')"
-
-run_case "typed string function" \
-    'fun greet(name: string) { return "Namaskaram, " + name; } chupi(greet("Babu"));' \
-    'Namaskaram, Babu'
-
-run_case "return inference ignores sample-only division by zero" \
-    'fun divide(value: integer) { return 10 / (value - 1); } chupi(divide(3));' \
-    '5'
-
-run_case "recursive function with declared return type" \
-    'fun recur(value: integer) -> integer { return recur(value); } chupi("loaded");' \
-    'loaded'
-
-run_error_case "incorrect function argument count" \
-    'fun add(left: integer, right: integer) -> integer { return left + right; } chupi(add(1));' \
-    "error: function 'add' expects 2 arguments, got 1"
-
-run_error_case "incompatible function argument type" \
-    'fun identity(value: integer) -> integer { return value; } chupi(identity("one"));' \
-    "error: argument 1 of 'identity' must be integer, got string"
-
-run_error_case "incompatible declared return type" \
-    'fun wrong() -> integer { return "one"; }' \
-    'error: function must return integer, got string'
-
-run_error_case "recursive function needs explicit return type" \
-    'fun recur(value: integer) { return recur(value); }' \
-    "error: recursive function 'recur' needs an explicit return type"
-
-run_error_case "function body type error has source line" \
-    $'fun invalid(value: integer) {\n return value + "bad";\n}' \
-    ':2:15: error: operator'
-
-run_file_case "greeting demo" "$(dirname "$0")/../examples/greeting.babu" \
-    'Namaste Hyderabad'
-
-run_file_case "variable addition demo" "$(dirname "$0")/../examples/addition.babu" \
-    '7 + 5 = 12'
-
-run_case "approved function and return keywords" \
-    'kriya add(left: integer, right: integer) -> integer { astiram total = left + right; pampu total; } chupi(add(7, 5));' \
+run_case "V1 function" \
+    'kriya add(ankhe left, ankhe right)->ankhe{ivvu left+right;} chupi(add(7,5));' \
     '12'
 
-run_case "constant declaration" \
-    'stiram greeting = "namaste"; chupi(greeting);' \
-    'namaste'
+run_case "V1 array and bounds" \
+    'ankhe[] values=[2,4,6]; values[1]=9; chupi(values.length,values[1]);' \
+    '3 9'
 
-run_error_case "constant cannot be reassigned" \
-    'stiram answer = 42; answer = 7;' \
-    "error: cannot reassign constant 'answer'"
+run_case "V1 standard library" \
+    'padam s="Namaste"; chupi(length(s),substring(s,0,3),contains(s,"mas")); chupi(to_ankhe("42"));' \
+    "$(printf '7 Nam nijam\n42')"
 
-printf 'All 20 tests passed.\n'
+run_case "V1 switch and fallthrough" \
+    'ankhe x=1; ennuko(x){sandarbham 1:chupi("one");sandarbham 2:chupi("two");aapu;saadharanam:chupi("other");}' \
+    "$(printf 'one\ntwo')"
+
+run_case "V1 switch default" \
+    'ankhe x=9; ennuko(x){sandarbham 1:chupi("one");aapu;saadharanam:chupi("other");}' \
+    'other'
+
+run_case "V1 break and continue" \
+    'ankhe i=0; unnanta_varaku(i<3){i=i+1;konasaagu;chupi("bad");} unnanta_varaku(nijam){aapu;} chupi(i);' \
+    '3'
+
+run_case "V1 empty array and alias" \
+    'ankhe[] empty=[]; ankhe[] a=[1,2]; ankhe[] b=a; b[0]=9; chupi(empty.length,a[0]);' \
+    '0 9'
+
+run_case "V1 contextual baagam literal" \
+    'baagam x=1.25; chupi(x);' \
+    '1.25'
+
+run_case "V1 to_padam" \
+    'chupi(to_padam(42),to_padam(nijam),to_padam('\''A'\''));' \
+    '42 nijam A'
+
+run_case "V1 static all-path if" \
+    'kriya f(nijama x)->ankhe{aite(x){ivvu 1;} kakapothe{ivvu 2;}} chupi(f(abaddham));' \
+    '2'
+
+run_case "V1 static all-path switch" \
+    'kriya f(ankhe x)->ankhe{ennuko(x){sandarbham 0:ivvu 1;aapu;saadharanam:ivvu 2;}} chupi(f(0));' \
+    '1'
+
+run_case "V1 static all-path while" \
+    'kriya f()->ankhe{unnanta_varaku(nijam){ivvu 1;}} chupi(f());' \
+    '1'
+
+run_case "V1 static all-path do" \
+    'kriya f()->ankhe{cheyi{ivvu 1;} unnanta_varaku(abaddham);} chupi(f());' \
+    '1'
+
+run_case "V1 static all-path for" \
+    'kriya f()->ankhe{prati(ankhe i=0;;){ivvu 1;}} chupi(f());' \
+    '1'
+
+run_error_case "legacy astiram rejected" 'astiram count=3;' 'BL2020'
+run_error_case "legacy fun rejected" 'fun add(ankhe x)->ankhe{ivvu x;}' 'BL2020'
+run_error_case "legacy return rejected" 'return 1;' 'BL2020'
+run_error_case "legacy pampu return rejected" 'kriya f()->ankhe{pampu 1;}' 'BL2020'
+run_error_case "old integer type rejected" 'integer x=1;' 'BL3011'
+run_error_case "old float type rejected" 'float x=1.0;' 'BL3011'
+run_error_case "old string type rejected" 'string s="x";' 'BL3011'
+run_error_case "old inferred declaration rejected" 'count=3;' 'BL3002'
+run_error_case "missing semicolon exact diagnostic" 'chupi("missing semicolon")' 'BL2002'
+run_error_case "constant reassignment exact diagnostic" 'stiram ankhe answer=42; answer=7;' 'BL3008'
+run_error_case "static if missing path exact diagnostic" \
+    'kriya f(nijama x)->ankhe{aite(x){ivvu 1;} kakapothe{}}' \
+    'లోపం[BL5008]: ఫంక్షన్ `f` తన ప్రతి మార్గంలో విలువను తిరిగి ఇవ్వాలి.'
+run_error_case "static switch missing default exact diagnostic" \
+    'kriya f(ankhe x)->ankhe{ennuko(x){sandarbham 0:ivvu 1;aapu;}}' \
+    'లోపం[BL5008]: ఫంక్షన్ `f` తన ప్రతి మార్గంలో విలువను తిరిగి ఇవ్వాలి.'
+run_error_case "static while unknown exact diagnostic" \
+    'kriya f(nijama x)->ankhe{unnanta_varaku(x){ivvu 1;}}' \
+    'లోపం[BL5008]: ఫంక్షన్ `f` తన ప్రతి మార్గంలో విలువను తిరిగి ఇవ్వాలి.'
+run_error_case "static for unknown exact diagnostic" \
+    'kriya f(nijama x)->ankhe{prati(ankhe i=0;x;){ivvu 1;}}' \
+    'లోపం[BL5008]: ఫంక్షన్ `f` తన ప్రతి మార్గంలో విలువను తిరిగి ఇవ్వాలి.'
+run_error_case "static no return exact diagnostic" \
+    'kriya f()->ankhe{chupi("x");}' \
+    'లోపం[BL5008]: ఫంక్షన్ `f` తన ప్రతి మార్గంలో విలువను తిరిగి ఇవ్వాలి.'
+run_error_case "reserved vocabulary exact diagnostic" 'vargam x;' \
+    'లోపం[BL2020]: ఈ భాషా సంచికలో ఈ నిర్మాణం ఇంకా అందుబాటులో లేదు.'
+run_error_case "reserved width type exact diagnostic" 'akshar8 x;' \
+    'లోపం[BL2020]: ఈ భాషా సంచికలో ఈ నిర్మాణం ఇంకా అందుబాటులో లేదు.'
+run_error_case "keyword identifier exact diagnostic" 'ankhe ankhe=1;' \
+    'లోపం[BL3005]: ఈ స్థానంలో `ankhe` అనే గుర్తింపును ప్రకటించలేరు.'
+run_error_case "declaration type mismatch exact diagnostic" 'ankhe x="bad";' \
+    'లోపం[BL4001]: ఈ వ్యక్తీకరణకు `ankhe` రకం అవసరం; కానీ `padam` వచ్చింది.'
+run_error_case "array homogeneous exact diagnostic" 'ankhe[] values=[1,"bad"];' \
+    'లోపం[BL4013]: శ్రేణిలోని ప్రతి అంశం ఒకే రకానికి చెందినదై ఉండాలి.'
+run_error_case "array index type exact diagnostic" 'ankhe[] values=[1]; chupi(values["0"]);' \
+    'లోపం[BL4014]: శ్రేణి సూచిక `ankhe` రకంలో ఉండాలి.'
+run_error_case "array bounds exact diagnostic" 'ankhe[] values=[1,2]; chupi(values[2]);' \
+    'లోపం[BL6003]: శ్రేణి సూచిక `2` పరిమితికి బయట ఉంది; పొడవు `2`.'
+run_error_case "condition type exact diagnostic" 'aite(1){chupi("bad");}' \
+    'లోపం[BL4005]: `aite` షరతు `nijama` రకంలో ఉండాలి.'
+run_error_case "loop condition type exact diagnostic" 'unnanta_varaku(1){aapu;}' \
+    'లోపం[BL5013]: లూప్‌లోని షరతు `nijama` రకంలో ఉండాలి.'
+run_error_case "duplicate switch case exact diagnostic" \
+    'ankhe x=1; ennuko(x){sandarbham 1:chupi("one");aapu;sandarbham 1:chupi("again");aapu;}' \
+    'లోపం[BL5011]: `sandarbham` విలువలు ఒకే `ennuko` ప్రకటనలో పునరావృతం కాకూడదు.'
+run_error_case "duplicate switch default exact diagnostic" \
+    'ankhe x=1; ennuko(x){saadharanam:chupi("one");saadharanam:chupi("two");}' \
+    'లోపం[BL5010]: `saadharanam` ఒకే `ennuko` ప్రకటనలో ఒక్కసారి మాత్రమే ఉండాలి.'
+run_error_case "switch variable label exact diagnostic" \
+    'ankhe x=1; ankhe y=1; ennuko(x){sandarbham y:chupi("bad");}' \
+    'లోపం[BL2009]: `ennuko` ప్రకటనలో `sandarbham` తర్వాత స్థిరాంక విలువ అవసరం.'
+run_error_case "function argument count exact diagnostic" \
+    'kriya f(ankhe x)->ankhe{ivvu x;} chupi(f());' \
+    'లోపం[BL5004]: ఫంక్షన్ `f` కు `1` పరామితులు అవసరం; `0` ఇచ్చారు.'
+run_error_case "function argument type exact diagnostic" \
+    'kriya f(ankhe x)->ankhe{ivvu x;} chupi(f("bad"));' \
+    'లోపం[BL5006]: `f` ఫంక్షన్‌కు `1` వ పరామితి రకం `ankhe` కావాలి; `padam` వచ్చింది.'
+run_error_case "return type mismatch exact diagnostic" \
+    'kriya f()->ankhe{ivvu "bad";}' \
+    'లోపం[BL4016]: `ivvu` విలువ రకం `ankhe` కావాలి; `padam` వచ్చింది.'
+run_error_case "output unsupported exact diagnostic" 'chupi([1,2]);' \
+    'లోపం[BL4015]: `chupi` కు మద్దతు ఉన్న విలువ రకం ఇవ్వాలి.'
+run_error_case "to_padam unsupported exact diagnostic" 'padam s=to_padam("bad");' \
+    'లోపం[BL4015]: `chupi` కు మద్దతు ఉన్న విలువ రకం ఇవ్వాలి.'
+run_error_case "to_ankhe malformed exact diagnostic" 'ankhe x=to_ankhe("bad");' \
+    'లోపం[BL7004]: `bad` ను `ankhe` సంఖ్యగా మార్చలేకపోయారు.'
+run_error_case "to_baagam malformed exact diagnostic" 'baagam x=to_baagam("bad");' \
+    'లోపం[BL7005]: `bad` ను `baagam` సంఖ్యగా మార్చలేకపోయారు.'
+run_error_case "read_line EOF exact diagnostic" 'padam s=read_line();' \
+    'BL7006'
+run_error_case "uninitialized exact diagnostic" 'ankhe x; chupi(x);' \
+    'లోపం[BL6004]: `x` స్థానం ప్రారంభించబడకముందే చదవబడింది.'
+run_error_case "constant initializer exact diagnostic" 'stiram ankhe x;' \
+    'లోపం[BL3003]: `stiram` స్థానానికి ప్రారంభ విలువ తప్పనిసరిగా ఇవ్వాలి.'
+
+run_file_case "V1 greeting demo" "$(dirname "$0")/../examples/greeting.babu" 'Namaste Hyderabad'
+run_file_case "V1 addition demo" "$(dirname "$0")/../examples/addition.babu" '7 + 5 = 12'
+
+printf 'All V1 upgrade tests passed.\n'

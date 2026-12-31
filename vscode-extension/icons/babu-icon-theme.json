@@ -1,0 +1,10 @@
+{
+  "iconDefinitions": {
+    "babu": {
+      "iconPath": "./babu.svg"
+    }
+  },
+  "fileExtensions": {
+    "babu": "babu"
+  }
+}

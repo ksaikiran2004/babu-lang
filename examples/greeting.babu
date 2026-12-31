@@ -1,2 +1,2 @@
-astiram greeting = "Namaste Hyderabad";
+padam greeting = "Namaste Hyderabad";
 chupi(greeting);

@@ -68,3 +68,10 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Generated BABU-LANG LSP diagnostic logs
+babu-lsp-*.babu.err
+
+# Node.js dependencies
+node_modules/
+vscode-extension/node_modules/

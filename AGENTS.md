@@ -8,24 +8,32 @@ BABU Studio and multilingual expansion are future goals, not current implementat
 ## Required reading
 Before making major changes, read:
 
-1. `docs/LANGUAGE_SPEC.md`
-2. `docs/ROADMAP.md`
-3. `docs/PROJECT_CONTEXT.md`
-4. `AGENTS.md`
+1. `LANGUAGE_SPEC.md`
+2. `STANDARD_LIBRARY.md`
+3. `DIAGNOSTICS.md`
+4. `PROJECT_CONTEXT.md`
+5. `docs/mvp-syntax.md`
+6. `docs/roadmap.md`
+7. `AGENTS.md`
 
 Do not treat historical `.md` files or comments in source code as more recent than the documents above.
 
 ## Language conventions
 
 - Use explicit data types for ordinary variable declarations.
-- The agreed types are:
+- Normative Version 1 types from `LANGUAGE_SPEC.md` are:
   - `ankhe` — integer
+  - `baagam` — single-precision decimal
+  - `pedda_baagam` — double-precision decimal
   - `akshar` — character
   - `padam` — string/text
-  - `bagam` — decimal/floating-point
+  - `nijama` — boolean
+  - `khaali` — no value
+- The current C++ interpreter MVP uses legacy internal type labels `integer`, `float`, and `string`; it does not implement the normative V1 types.
 - Use `stiram` only as a modifier for immutable constants.
 - The new language syntax must not support `astiram`; do not preserve it as a compatibility form. Existing examples and tests using it must eventually be migrated, and the parser must reject it once the syntax migration is implemented.
-- Use `kriya` for functions, `pampu` for returns, and `chupi` for output.
+- Normative V1 uses `kriya` for functions, `ivvu` for returns, `chupi` for output, and reserves `pampu` for export.
+- The current MVP uses `kriya`, `pampu`, `chupi`, and also accepts English aliases `fun` and `return`.
 - Keywords, data types, variable names, and function names use Latin-script transliteration or ordinary Latin identifiers.
 - Do not require users to type Telugu script.
 - Preserve Unicode in strings and output, including Telugu text.
@@ -36,22 +44,26 @@ Agreed declaration examples:
 ```babu
 padam peru = "Sai";
 ankhe vayasu = 21;
-bagam CGPA = 7.67;
+baagam CGPA = 7.67;
 akshar grade = 'A';
 
 stiram ankhe MAX = 100;
 stiram padam peru = "Sai";
+
+kriya greet(padam name) -> padam {
+    ivvu "Namaskaram, " + name;
+}
 ```
 
 ## Current implementation reality
 
-The repository currently contains a C++17 interpreter MVP in `src/main.cpp`. It does not contain a complete compiler, native-code backend, standalone runtime, package manager, LSP, editor extension, or BABU Studio.
+The repository contains a C++17 interpreter MVP in `src/main.cpp`, a C++ JSON-RPC LSP server in `tools/babu-lsp.cpp`, and a VS Code extension in `vscode-extension/`. It does not contain a complete compiler, native-code backend, standalone runtime, package manager, or BABU Studio.
 
 The current implementation does not implement the agreed explicit-type syntax. It currently accepts inferred declarations using `astiram` or first assignment, and English aliases `fun` and `return`. This is implementation behavior only, not a syntax compatibility promise; the new language syntax must not support `astiram`.
 
 Before implementing language syntax changes:
 
-- Identify whether the change is already agreed in `docs/LANGUAGE_SPEC.md`.
+- Identify whether the change is already agreed in `LANGUAGE_SPEC.md`.
 - If it is unresolved, stop and ask for approval rather than inventing a final rule.
 - Explain trade-offs for major parser or architecture changes.
 - Do not add or retain syntax that conflicts with the specification, including `astiram` declarations.
@@ -80,9 +92,11 @@ Before implementing language syntax changes:
 Update documentation whenever language syntax or semantics changes. At minimum, keep these files accurate:
 
 - `README.md`
-- `docs/LANGUAGE_SPEC.md`
-- `docs/ROADMAP.md`
-- `docs/PROJECT_CONTEXT.md`
+- `LANGUAGE_SPEC.md`
+- `STANDARD_LIBRARY.md`
+- `DIAGNOSTICS.md`
+- `PROJECT_CONTEXT.md`
+- `docs/roadmap.md`
 - `docs/decisions.md`
 - `docs/mvp-syntax.md` (implementation snapshot only; never treat it as normative)
 

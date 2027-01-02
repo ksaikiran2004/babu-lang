@@ -1,10 +1,10 @@
-# BABU — Telugu vaari computer bhasha
+# BABU-Lang — Telugu vaari computer bhasha
 
-BABU is a Telugu-inspired programming language designed to make programming more accessible through familiar Telugu terminology expressed in Latin-script transliteration. The long-term goal is a complete, usable language with its own runtime, standard library, CLI, editor tools, AI-friendly documentation, and eventually BABU Studio. The project is intentionally not a direct Telugu translation of Python, Java, C++, or any other language. Instead, it aims to develop a coherent language philosophy and direction that can serve both beginners and professional developers.
+BABU-Lang is a Telugu-inspired programming language invented and developed by **Kashetty Sai Kiran**, alongside his co-creators from **Team Silly Snippets**: **Vakacharla Gayathri Prasad Baba, Yelakonda Ram Suhas, Charugundla Nithya Santhoshini, and Muskaan Hameed**. The project aims to bring Telugu-inspired syntax into modern programming while supporting contemporary development capabilities.It is a programming language designed to make programming more accessible through familiar Telugu terminology expressed in Latin-script transliteration. The long-term goal is a complete, usable language with its own runtime, standard library, CLI, editor tools, AI-friendly documentation, and eventually BABU-Lang Studio. The project is intentionally not a direct Telugu translation of Python, Java, C++, or any other language. Instead, it aims to develop a coherent language philosophy and direction that can serve both beginners and professional developers.
 
 ## Current status
 
-BABU is currently an experimental C++17 interpreter MVP. It is not production-ready, is not a complete compiler, and cannot yet be installed as an independent BABU distribution.
+BABU-Lang is currently an experimental C++17 interpreter MVP. It is not production-ready, is not a complete compiler, and cannot yet be installed as an independent BABU-Lang distribution.
 
 The repository currently demonstrates:
 

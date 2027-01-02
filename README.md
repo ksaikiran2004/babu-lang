@@ -156,6 +156,6 @@ Other documents may contain historical context or implementation-only details. I
 
 Copyright (c) 2027 Kashetty Sai Kiran. All Rights Reserved.
 
-Unauthorized copying, modification, distribution, or use of this software, via any medium, is strictly prohibited without prior written permission from the author.
+Unauthorized copying, modification or distribution, via any medium, is strictly prohibited without prior written permission from the author.
 For inquiries, contact: ksaikirank2004@gmail.com
 LinkedIn: https://www.linkedin.com/in/ksaikiran2004

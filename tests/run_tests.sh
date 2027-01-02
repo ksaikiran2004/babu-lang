@@ -2,17 +2,23 @@
 set -euo pipefail
 
 binary=${1:-./babu}
-temporary_directory=.babu-test-tmp
-mkdir -p "$temporary_directory"
-trap 'rm -f "$temporary_directory/case.babu"; rmdir "$temporary_directory" 2>/dev/null || true' EXIT
-source_file="$temporary_directory/case.babu"
+temporary_directory=$(mktemp -d)
+trap 'rm -rf "$temporary_directory"' EXIT
+source_file=""
+case_number=0
+
+next_source_file() {
+    case_number=$((case_number + 1))
+    source_file="$temporary_directory/case-$case_number.babu"
+}
 
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 
 run_case() {
     local name=$1 source=$2 expected=$3 actual
+    next_source_file
     printf '%s\n' "$source" > "$source_file"
-    actual=$("$binary" "$source_file") || fail "$name: interpreter exited with an error"
+    actual=$("$binary" run "$source_file") || fail "$name: interpreter exited with an error"
     actual=${actual//$'\r'/}
     [[ "$actual" == "$expected" ]] || fail "$name: expected '$expected', got '$actual'"
     printf 'PASS: %s\n' "$name"
@@ -20,7 +26,7 @@ run_case() {
 
 run_file_case() {
     local name=$1 file=$2 expected=$3 actual
-    actual=$("$binary" "$file") || fail "$name: interpreter exited with an error"
+    actual=$("$binary" run "$file") || fail "$name: interpreter exited with an error"
     actual=${actual//$'\r'/}
     [[ "$actual" == "$expected" ]] || fail "$name: expected '$expected', got '$actual'"
     printf 'PASS: %s\n' "$name"
@@ -28,9 +34,23 @@ run_file_case() {
 
 run_error_case() {
     local name=$1 source=$2 expected=$3 actual
+    next_source_file
     printf '%s\n' "$source" > "$source_file"
-    if actual=$("$binary" "$source_file" 2>&1); then
+    if actual=$("$binary" run "$source_file" 2>&1); then
         fail "$name: expected the interpreter to reject the source"
+    fi
+    actual=${actual//$'\r'/}
+    printf '%s\n' "$actual" | grep -Fq -- "$expected" ||
+        fail "$name: expected '$expected', got '$actual'"
+    printf 'PASS: %s\n' "$name"
+}
+
+run_check_error_case() {
+    local name=$1 source=$2 expected=$3 actual
+    next_source_file
+    printf '%s\n' "$source" > "$source_file"
+    if actual=$("$binary" check "$source_file" 2>&1); then
+        fail "$name: check expected the interpreter to reject the source"
     fi
     actual=${actual//$'\r'/}
     printf '%s\n' "$actual" | grep -Fq -- "$expected" ||
@@ -118,6 +138,48 @@ run_case "V1 static all-path for" \
     'kriya f()->ankhe{prati(ankhe i=0;;){ivvu 1;}} chupi(f());' \
     '1'
 
+run_case "V1 call after function definition" \
+    'kriya add(ankhe x, ankhe y)->ankhe{ivvu x+y;} chupi(add(4,5));' \
+    '9'
+
+run_case "V1 recursive function call" \
+    'kriya fact(ankhe n)->ankhe{aite(n<=1){ivvu 1;} kakapothe{ivvu n*fact(n-1);}} chupi(fact(5));' \
+    '120'
+
+run_error_case "call before function definition exact diagnostic" \
+    'chupi(f()); kriya f()->ankhe{ivvu 7;}' \
+    'లోపం[BL5009]: ఫంక్షన్ `f` ను తన నిర్వచనం పూర్తయ్యే ముందు ఈ సందర్భంలో పిలవలేరు.'
+
+run_error_case "call before definition inside function exact diagnostic" \
+    'kriya a()->ankhe{ivvu b();} kriya b()->ankhe{ivvu 7;} chupi(a());' \
+    'లోపం[BL5009]: ఫంక్షన్ `b` ను తన నిర్వచనం పూర్తయ్యే ముందు ఈ సందర్భంలో పిలవలేరు.'
+
+run_error_case "undefined function exact diagnostic" \
+    'chupi(missing());' \
+    'లోపం[BL5005]: `missing` ఫంక్షన్ నిర్వచించబడలేదు.'
+
+run_check_error_case "check invalid syntax exact diagnostic" \
+    'chupi("missing semicolon")' \
+    'లోపం[BL2002]: ప్రకటన చివర `;` గుర్తు అవసరం.'
+run_check_error_case "check invalid type exact diagnostic" \
+    'ankhe x="bad";' \
+    'లోపం[BL4001]: ఈ వ్యక్తీకరణకు `ankhe` రకం అవసరం; కానీ `padam` వచ్చింది.'
+run_check_error_case "check invalid function call exact diagnostic" \
+    'kriya f(ankhe x)->ankhe{ivvu x;} chupi(f());' \
+    'లోపం[BL5004]: ఫంక్షన్ `f` కు `1` పరామితులు అవసరం; `0` ఇచ్చారు.'
+run_check_error_case "check invalid native width exact diagnostic" \
+    'game_open(0,600,"check");' \
+    'లోపం[BL6008]: ఈ విలువను ఈ సందర్భంలో ఉపయోగించలేరు.'
+run_check_error_case "check invalid native key exact diagnostic" \
+    'key_down("X");' \
+    'లోపం[BL6008]: ఈ విలువను ఈ సందర్భంలో ఉపయోగించలేరు.'
+run_check_error_case "check invalid native color exact diagnostic" \
+    'clear("#bad");' \
+    'లోపం[BL6008]: ఈ విలువను ఈ సందర్భంలో ఉపయోగించలేరు.'
+run_check_error_case "check unsupported output type exact diagnostic" \
+    'chupi([1,2]);' \
+    'లోపం[BL4015]: `chupi` కు మద్దతు ఉన్న విలువ రకం ఇవ్వాలి.'
+
 run_error_case "legacy astiram rejected" 'astiram count=3;' 'BL2020'
 run_error_case "legacy fun rejected" 'fun add(ankhe x)->ankhe{ivvu x;}' 'BL2020'
 run_error_case "legacy return rejected" 'return 1;' 'BL2020'
@@ -193,6 +255,34 @@ run_error_case "uninitialized exact diagnostic" 'ankhe x; chupi(x);' \
     'లోపం[BL6004]: `x` స్థానం ప్రారంభించబడకముందే చదవబడింది.'
 run_error_case "constant initializer exact diagnostic" 'stiram ankhe x;' \
     'లోపం[BL3003]: `stiram` స్థానానికి ప్రారంభ విలువ తప్పనిసరిగా ఇవ్వాలి.'
+
+run_case "native game_next_frame before open" \
+    'nijama f=game_next_frame(); chupi(f);' \
+    'abaddham'
+
+run_case "native key_down before open" \
+    'nijama f=key_down("W"); chupi(f);' \
+    'abaddham'
+
+run_error_case "native game_open invalid width" \
+    'game_open(0,600,"title");' \
+    'లోపం[BL6008]: ఈ విలువను ఈ సందర్భంలో ఉపయోగించలేరు.'
+
+run_error_case "native game_open wrong type" \
+    'game_open("800",600,"title");' \
+    'లోపం[BL5006]: `game_open` ఫంక్షన్‌కు `1` వ పరామితి రకం `ankhe` కావాలి; `padam` వచ్చింది.'
+
+run_error_case "native game_open wrong count" \
+    'game_open(800,600);' \
+    'లోపం[BL5004]: ఫంక్షన్ `game_open` కు `3` పరామితులు అవసరం; `2` ఇచ్చారు.'
+
+run_error_case "native clear before open" \
+    'clear("#ffffff");' \
+    'లోపం[BL6008]: ఈ విలువను ఈ సందర్భంలో ఉపయోగించలేరు.'
+
+run_error_case "native present before open" \
+    'present();' \
+    'లోపం[BL6008]: ఈ విలువను ఈ సందర్భంలో ఉపయోగించలేరు.'
 
 run_file_case "V1 greeting demo" "$(dirname "$0")/../examples/greeting.babu" 'Namaste Hyderabad'
 run_file_case "V1 addition demo" "$(dirname "$0")/../examples/addition.babu" '7 + 5 = 12'

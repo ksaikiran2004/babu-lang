@@ -86,25 +86,25 @@ function windowsPathToWsl(value) {
 }
 function buildTerminalCommand(interpreterPath, filePath, shell) {
     if (shell === "powershell") {
-        return `& ${quotePowerShell(interpreterPath)} ${quotePowerShell(filePath)}`;
+        return `& ${quotePowerShell(interpreterPath)} run ${quotePowerShell(filePath)}`;
     }
     if (shell === "cmd") {
-        return `"${interpreterPath}" "${filePath}"`;
+        return `"${interpreterPath}" run "${filePath}"`;
     }
     if (shell === "gitbash") {
         const interpreter = windowsPathToGitBash(interpreterPath);
         const file = windowsPathToGitBash(filePath);
-        return `${quotePosix(interpreter)} ${quotePosix(file)}`;
+        return `${quotePosix(interpreter)} run ${quotePosix(file)}`;
     }
     if (shell === "wsl") {
         const interpreter = windowsPathToWsl(interpreterPath);
         const file = windowsPathToWsl(filePath);
-        return `${quotePosix(interpreter)} ${quotePosix(file)}`;
+        return `${quotePosix(interpreter)} run ${quotePosix(file)}`;
     }
     if (shell === "nu") {
-        return `^${quotePosix(interpreterPath)} ${quotePosix(filePath)}`;
+        return `^${quotePosix(interpreterPath)} run ${quotePosix(filePath)}`;
     }
-    return `${quotePosix(interpreterPath)} ${quotePosix(filePath)}`;
+    return `${quotePosix(interpreterPath)} run ${quotePosix(filePath)}`;
 }
 function resolveInterpreterPath(configuredPath, workspaceRoot, extensionPath) {
     if (configuredPath && fs.existsSync(configuredPath))
@@ -119,7 +119,7 @@ function resolveInterpreterPath(configuredPath, workspaceRoot, extensionPath) {
 }
 function executeInterpreter(interpreterPath, filePath) {
     return new Promise(resolve => {
-        const child = (0, child_process_1.spawn)(interpreterPath, [filePath], {
+        const child = (0, child_process_1.spawn)(interpreterPath, ["run", filePath], {
             cwd: path.dirname(filePath),
             windowsHide: true
         });

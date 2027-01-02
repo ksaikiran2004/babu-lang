@@ -416,10 +416,10 @@ std::string shellCommand(const std::string& interpreter,
                          const std::string& output,
                          const std::string& error) {
 #ifdef _WIN32
-    return "cmd.exe /d /c \"\"" + interpreter + "\" \"" + source +
+    return "cmd.exe /d /c \"\"" + interpreter + "\" run \"" + source +
            "\" > \"" + output + "\" 2> \"" + error + "\"\"";
 #else
-    return "\"" + interpreter + "\" \"" + source + "\" > \"" + output +
+    return "\"" + interpreter + "\" run \"" + source + "\" > \"" + output +
            "\" 2> \"" + error + "\"";
 #endif
 }
@@ -525,14 +525,23 @@ private:
             "kakapothe", "unnanta_varaku", "cheyi", "prati", "aapu",
             "konasaagu", "ennuko", "sandarbham", "saadharanam", "kriya",
             "ivvu", "chupi", "pampu", "read_line", "to_ankhe", "to_baagam",
-            "to_pedda_baagam", "to_padam", "length", "substring", "contains"};
+            "to_pedda_baagam", "to_padam", "length", "substring", "contains",
+            "game_open", "game_next_frame", "key_down", "clear",
+            "draw_rect", "draw_text", "present"};
         std::vector<std::shared_ptr<Json>> items;
         for (const auto& label : labels) {
             std::map<std::string, std::shared_ptr<Json>> item;
             item["label"] = Json::stringValue(label);
-            item["kind"] = Json::numberValue(label == "chupi" ? 3 : 14);
+            item["kind"] = Json::numberValue(
+                label=="chupi"||label=="game_open"||label=="game_next_frame"||
+                label=="key_down"||label=="clear"||label=="draw_rect"||
+                label=="draw_text"||label=="present" ? 3 : 14);
             item["detail"] = Json::stringValue(
                 label == "chupi" ? "V1 built-in output" :
+                label=="game_open"||label=="game_next_frame"||
+                label=="key_down"||label=="clear"||label=="draw_rect"||
+                label=="draw_text"||label=="present"
+                    ? "Native SDL3 graphics function" :
                 label == "read_line" || label == "to_ankhe" ||
                 label == "to_baagam" || label == "to_pedda_baagam" ||
                 label == "to_padam" || label == "length" ||
@@ -582,7 +591,14 @@ private:
             {"to_padam", "V1 printable-value-to-string conversion."},
             {"length", "V1 Unicode string length."},
             {"substring", "V1 Unicode substring."},
-            {"contains", "V1 exact string containment."}};
+            {"contains", "V1 exact string containment."},
+            {"game_open", "Native SDL3 window open."},
+            {"game_next_frame", "Native SDL3 event/frame update."},
+            {"key_down", "Native SDL3 keyboard state."},
+            {"clear", "Native SDL3 clear screen."},
+            {"draw_rect", "Native SDL3 rectangle draw."},
+            {"draw_text", "Native SDL3 debug text draw."},
+            {"present", "Native SDL3 present frame."}};
         const auto found = help.find(word);
         if (found == help.end()) return Json::null();
         const std::string contents =
@@ -631,14 +647,15 @@ private:
         std::remove(output.c_str());
         std::remove(error.c_str());
         std::vector<std::shared_ptr<Json>> diagnostics;
-        const std::regex location(":(\\d+):(\\d+): లోపం\\[BL[0-9]{4}\\]: (.*)");
+        const std::regex location(":(\\d+):(\\d+): లోపం\\[([A-Z0-9]+)\\]: (.*)");
         std::smatch match;
         const std::string errors = errorText.str();
         std::cerr << "BABU-LSP interpreter stderr: " << errors << '\n';
         if (std::regex_search(errors, match, location)) {
             const std::size_t line = std::stoull(match[1].str()) - 1;
             const std::size_t character = std::stoull(match[2].str()) - 1;
-            const std::string message = match[3].str();
+            const std::string code = match[3].str();
+            const std::string message = match[4].str();
             const std::string range =
                 "{\"start\":{\"line\":" + std::to_string(line) +
                 ",\"character\":" + std::to_string(character) +
@@ -646,6 +663,7 @@ private:
                 ",\"character\":" + std::to_string(character + 1) + "}}";
             const std::string diagnostic =
                 "{\"range\":" + range + ",\"severity\":1,\"source\":\"babu\","
+                "\"code\":\"" + jsonEscape(code) + "\","
                 "\"message\":\"" + jsonEscape(message) + "\"}";
             diagnostics.push_back(JsonParser(diagnostic).parse());
         } else if (!errors.empty()) {

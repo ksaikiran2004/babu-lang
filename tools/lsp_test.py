@@ -80,8 +80,9 @@ def main():
         "textDocument": {"uri": valid_uri, "languageId": "babu",
                          "version": 1, "text": "ankhe count=3; chupi(count);"}
     }})
-    wait_for(lambda m: m.get("method") == "textDocument/publishDiagnostics"
-             and m["params"]["uri"] == valid_uri)
+    valid_diagnostic = wait_for(lambda m: m.get("method") == "textDocument/publishDiagnostics"
+                                and m["params"]["uri"] == valid_uri)
+    assert valid_diagnostic["params"]["diagnostics"] == []
 
     send({"jsonrpc": "2.0", "id": 2, "method": "textDocument/completion", "params": {
         "textDocument": {"uri": valid_uri}, "position": {"line": 0, "character": 0}
@@ -111,6 +112,25 @@ def main():
     assert definition["result"]["uri"] == valid_uri
     assert definition["result"]["range"]["start"]["character"] == 6
 
+    send({"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {
+        "textDocument": {"uri": valid_uri, "version": 2},
+        "contentChanges": [{"text": "chupi(\"missing semicolon\")"}]
+    }})
+    changed_diagnostic = wait_for(
+        lambda m: m.get("method") == "textDocument/publishDiagnostics"
+        and m["params"]["uri"] == valid_uri)
+    assert changed_diagnostic["params"]["diagnostics"]
+    assert changed_diagnostic["params"]["diagnostics"][0]["code"] == "BL2002", changed_diagnostic
+
+    send({"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {
+        "textDocument": {"uri": valid_uri, "version": 3},
+        "contentChanges": [{"text": "ankhe count=3; chupi(count);"}]
+    }})
+    cleared_diagnostic = wait_for(
+        lambda m: m.get("method") == "textDocument/publishDiagnostics"
+        and m["params"]["uri"] == valid_uri)
+    assert cleared_diagnostic["params"]["diagnostics"] == []
+
     invalid_uri = (ROOT / "lsp-invalid.babu").as_uri()
     send({"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {
         "textDocument": {"uri": invalid_uri, "languageId": "babu",
@@ -120,6 +140,7 @@ def main():
                           and m["params"]["uri"] == invalid_uri)
     assert diagnostic["params"]["diagnostics"]
     assert diagnostic["params"]["diagnostics"][0]["range"]["start"]["line"] == 0
+    assert diagnostic["params"]["diagnostics"][0]["code"] == "BL2002"
 
     send({"jsonrpc": "2.0", "id": 5, "method": "shutdown", "params": None})
     wait_for(lambda m: m.get("id") == 5)

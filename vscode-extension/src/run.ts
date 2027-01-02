@@ -69,25 +69,25 @@ export function buildTerminalCommand(
   shell: IntegratedShell
 ): string {
   if (shell === "powershell") {
-    return `& ${quotePowerShell(interpreterPath)} ${quotePowerShell(filePath)}`;
+    return `& ${quotePowerShell(interpreterPath)} run ${quotePowerShell(filePath)}`;
   }
   if (shell === "cmd") {
-    return `"${interpreterPath}" "${filePath}"`;
+    return `"${interpreterPath}" run "${filePath}"`;
   }
   if (shell === "gitbash") {
     const interpreter = windowsPathToGitBash(interpreterPath);
     const file = windowsPathToGitBash(filePath);
-    return `${quotePosix(interpreter)} ${quotePosix(file)}`;
+    return `${quotePosix(interpreter)} run ${quotePosix(file)}`;
   }
   if (shell === "wsl") {
     const interpreter = windowsPathToWsl(interpreterPath);
     const file = windowsPathToWsl(filePath);
-    return `${quotePosix(interpreter)} ${quotePosix(file)}`;
+    return `${quotePosix(interpreter)} run ${quotePosix(file)}`;
   }
   if (shell === "nu") {
-    return `^${quotePosix(interpreterPath)} ${quotePosix(filePath)}`;
+    return `^${quotePosix(interpreterPath)} run ${quotePosix(filePath)}`;
   }
-  return `${quotePosix(interpreterPath)} ${quotePosix(filePath)}`;
+  return `${quotePosix(interpreterPath)} run ${quotePosix(filePath)}`;
 }
 
 export function resolveInterpreterPath(
@@ -107,7 +107,7 @@ export function resolveInterpreterPath(
 
 export function executeInterpreter(interpreterPath: string, filePath: string): Promise<RunResult> {
   return new Promise(resolve => {
-    const child = spawn(interpreterPath, [filePath], {
+    const child = spawn(interpreterPath, ["run", filePath], {
       cwd: path.dirname(filePath),
       windowsHide: true
     });

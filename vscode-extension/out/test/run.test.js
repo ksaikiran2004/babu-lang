@@ -68,12 +68,12 @@ const run_1 = require("../run");
 (0, node_test_1.test)("buildTerminalCommand adds PowerShell call operator and safely quotes Windows paths", () => {
     const interpreter = "C:\\Users\\Sai Kumar\\BABU & Tools\\babu.exe";
     const file = "C:\\Users\\Sai Kumar\\BABU $Tests\\test [1].babu";
-    assert.equal((0, run_1.buildTerminalCommand)(interpreter, file, "powershell"), '& "C:\\Users\\Sai Kumar\\BABU & Tools\\babu.exe" "C:\\Users\\Sai Kumar\\BABU `$Tests\\test [1].babu"');
+    assert.equal((0, run_1.buildTerminalCommand)(interpreter, file, "powershell"), '& "C:\\Users\\Sai Kumar\\BABU & Tools\\babu.exe" run "C:\\Users\\Sai Kumar\\BABU `$Tests\\test [1].babu"');
 });
 (0, node_test_1.test)("buildTerminalCommand handles PowerShell quotes and backticks", () => {
-    assert.equal((0, run_1.buildTerminalCommand)("C:\\BABU `Tools`\\babu\"quoted\".exe", "C:\\BABU Tests\\test'babu.babu", "powershell"), '& "C:\\BABU ``Tools``\\babu`"quoted`".exe" "C:\\BABU Tests\\test\'babu.babu"');
+    assert.equal((0, run_1.buildTerminalCommand)("C:\\BABU `Tools`\\babu\"quoted\".exe", "C:\\BABU Tests\\test'babu.babu", "powershell"), '& "C:\\BABU ``Tools``\\babu`"quoted`".exe" run "C:\\BABU Tests\\test\'babu.babu"');
 });
 (0, node_test_1.test)("buildTerminalCommand preserves Command Prompt and POSIX shell syntax", () => {
-    assert.equal((0, run_1.buildTerminalCommand)("C:\\BABU Tools\\babu.exe", "C:\\BABU Tests\\test.babu", "cmd"), '"C:\\BABU Tools\\babu.exe" "C:\\BABU Tests\\test.babu"');
-    assert.equal((0, run_1.buildTerminalCommand)("/usr/local/BABU Tools/babu", "/tmp/BABU Tests/test.babu", "bash"), "'/usr/local/BABU Tools/babu' '/tmp/BABU Tests/test.babu'");
+    assert.equal((0, run_1.buildTerminalCommand)("C:\\BABU Tools\\babu.exe", "C:\\BABU Tests\\test.babu", "cmd"), '"C:\\BABU Tools\\babu.exe" run "C:\\BABU Tests\\test.babu"');
+    assert.equal((0, run_1.buildTerminalCommand)("/usr/local/BABU Tools/babu", "/tmp/BABU Tests/test.babu", "bash"), "'/usr/local/BABU Tools/babu' run '/tmp/BABU Tests/test.babu'");
 });

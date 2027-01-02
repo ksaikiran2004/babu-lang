@@ -49,4 +49,16 @@ Use V1 conditions, loops, switch, arrays, and standard-library built-ins exactly
 - `ennuko(value) { sandarbham literal: ... saadharanam: ... }`
 - `read_line`, `to_ankhe`, `to_baagam`, `to_pedda_baagam`, `to_padam`, `length`, `substring`, `contains`
 
+Native SDL3 graphics host API (implementation extension, not normative STANDARD_LIBRARY):
+
+- `game_open(ankhe width, ankhe height, padam title) -> nijama`
+- `game_next_frame() -> nijama`
+- `key_down(padam key) -> nijama`
+- `clear(padam colour) -> khaali`
+- `draw_rect(ankhe x, ankhe y, ankhe width, ankhe height, padam colour) -> khaali`
+- `draw_text(ankhe x, ankhe y, padam value, ankhe size, padam colour) -> khaali`
+- `present() -> khaali`
+
+Keyboard identifiers: `W`, `A`, `S`, `D`, `UP`, `DOWN`, `LEFT`, `RIGHT`, `ESCAPE`.
+
 Do not claim that the current C++ interpreter fully implements normative V1. Implementation changes must be validated against the root authority and exact Telugu diagnostics.

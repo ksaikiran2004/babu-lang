@@ -1,0 +1,233 @@
+// TEMPLE ESCAPE
+// BABU-LANG V1 SDL3 showcase.
+// Controls: WASD / arrow keys. Find the key, collect the treasure,
+// then reach the exit. Avoid the guardian and floor trap.
+
+kriya overlaps(ankhe ax, ankhe ay, ankhe aw, ankhe ah,
+               ankhe bx, ankhe by, ankhe bw, ankhe bh) -> nijama {
+    aite (ax < bx + bw && ax + aw > bx &&
+          ay < by + bh && ay + ah > by) {
+        ivvu nijam;
+    }
+    ivvu abaddham;
+}
+
+kriya main() -> ankhe {
+    ankhe[] game = [80, 440, 0, 0, 400, 1, 3, 0, 0, 0];
+
+    // game[0] player_x
+    // game[1] player_y
+    // game[2] has_key
+    // game[3] has_treasure
+    // game[4] enemy_x
+    // game[5] enemy_direction
+    // game[6] health
+    // game[7] game_over
+    // game[8] won
+    // game[9] frame
+
+    aite (game_open(800, 560, "TEMPLE ESCAPE") == abaddham) {
+        chupi("Game window could not be opened.");
+        ivvu 1;
+    }
+
+    unnanta_varaku (game_next_frame() == nijam) {
+        aite (game[7] == 0 && game[8] == 0) {
+            ankhe old_x = game[0];
+            ankhe old_y = game[1];
+
+            aite (key_down("A") || key_down("LEFT")) {
+                game[0] = game[0] - 4;
+            }
+            aite (key_down("D") || key_down("RIGHT")) {
+                game[0] = game[0] + 4;
+            }
+            aite (key_down("W") || key_down("UP")) {
+                game[1] = game[1] - 4;
+            }
+            aite (key_down("S") || key_down("DOWN")) {
+                game[1] = game[1] + 4;
+            }
+
+            aite (game[0] < 24) {
+                game[0] = 24;
+            }
+            aite (game[1] < 24) {
+                game[1] = 24;
+            }
+            aite (game[0] > 750) {
+                game[0] = 750;
+            }
+            aite (game[1] > 510) {
+                game[1] = 510;
+            }
+
+            aite (overlaps(game[0], game[1], 26, 26, 160, 80, 120, 40) ||
+                  overlaps(game[0], game[1], 26, 26, 160, 120, 40, 40) ||
+                  overlaps(game[0], game[1], 26, 26, 160, 160, 120, 40) ||
+                  overlaps(game[0], game[1], 26, 26, 520, 80, 80, 40) ||
+                  overlaps(game[0], game[1], 26, 26, 560, 120, 40, 40) ||
+                  overlaps(game[0], game[1], 26, 26, 520, 160, 80, 40) ||
+                  overlaps(game[0], game[1], 26, 26, 280, 280, 80, 40) ||
+                  overlaps(game[0], game[1], 26, 26, 480, 280, 80, 40) ||
+                  overlaps(game[0], game[1], 26, 26, 280, 320, 40, 40) ||
+                  overlaps(game[0], game[1], 26, 26, 520, 320, 40, 40) ||
+                  overlaps(game[0], game[1], 26, 26, 280, 400, 160, 40)) {
+                game[0] = old_x;
+                game[1] = old_y;
+            }
+
+            game[9] = game[9] + 1;
+            game[4] = game[4] + game[5] * 3;
+            aite (game[4] > 560) {
+                game[5] = -1;
+            }
+            aite (game[4] < 360) {
+                game[5] = 1;
+            }
+
+            aite (game[2] == 0 &&
+                  overlaps(game[0], game[1], 26, 26, 680, 440, 36, 36)) {
+                game[2] = 1;
+            }
+
+            aite (game[3] == 0 && game[2] == 1 &&
+                  overlaps(game[0], game[1], 26, 26, 680, 120, 40, 40)) {
+                game[3] = 1;
+            }
+
+            aite (overlaps(game[0], game[1], 26, 26, 360, 360, 40, 40)) {
+                game[6] = game[6] - 1;
+                game[0] = 80;
+                game[1] = 440;
+                aite (game[6] <= 0) {
+                    game[7] = 1;
+                }
+            }
+
+            aite (overlaps(game[0], game[1], 26, 26, game[4], 200, 30, 30)) {
+                game[6] = game[6] - 1;
+                game[0] = 80;
+                game[1] = 440;
+                aite (game[6] <= 0) {
+                    game[7] = 1;
+                }
+            }
+
+            aite (game[2] == 1 && game[3] == 1 &&
+                  overlaps(game[0], game[1], 26, 26, 720, 240, 40, 80)) {
+                game[8] = 1;
+            }
+
+            clear("#111522");
+            draw_rect(0, 0, 800, 20, "#806b50");
+            draw_rect(0, 540, 800, 20, "#806b50");
+            draw_rect(0, 0, 20, 560, "#806b50");
+            draw_rect(780, 0, 20, 560, "#806b50");
+
+            draw_rect(160, 80, 40, 40, "#40364f");
+            draw_rect(164, 84, 32, 32, "#57476a");
+            draw_rect(200, 80, 40, 40, "#40364f");
+            draw_rect(204, 84, 32, 32, "#57476a");
+            draw_rect(240, 80, 40, 40, "#40364f");
+            draw_rect(244, 84, 32, 32, "#57476a");
+            draw_rect(520, 80, 40, 40, "#40364f");
+            draw_rect(524, 84, 32, 32, "#57476a");
+            draw_rect(560, 80, 40, 40, "#40364f");
+            draw_rect(564, 84, 32, 32, "#57476a");
+            draw_rect(160, 120, 40, 40, "#40364f");
+            draw_rect(164, 124, 32, 32, "#57476a");
+            draw_rect(560, 120, 40, 40, "#40364f");
+            draw_rect(564, 124, 32, 32, "#57476a");
+            draw_rect(160, 160, 40, 40, "#40364f");
+            draw_rect(164, 164, 32, 32, "#57476a");
+            draw_rect(200, 160, 40, 40, "#40364f");
+            draw_rect(204, 164, 32, 32, "#57476a");
+            draw_rect(240, 160, 40, 40, "#40364f");
+            draw_rect(244, 164, 32, 32, "#57476a");
+            draw_rect(520, 160, 40, 40, "#40364f");
+            draw_rect(524, 164, 32, 32, "#57476a");
+            draw_rect(560, 160, 40, 40, "#40364f");
+            draw_rect(564, 164, 32, 32, "#57476a");
+            draw_rect(280, 280, 40, 40, "#40364f");
+            draw_rect(284, 284, 32, 32, "#57476a");
+            draw_rect(320, 280, 40, 40, "#40364f");
+            draw_rect(324, 284, 32, 32, "#57476a");
+            draw_rect(480, 280, 40, 40, "#40364f");
+            draw_rect(484, 284, 32, 32, "#57476a");
+            draw_rect(520, 280, 40, 40, "#40364f");
+            draw_rect(524, 284, 32, 32, "#57476a");
+            draw_rect(280, 320, 40, 40, "#40364f");
+            draw_rect(284, 324, 32, 32, "#57476a");
+            draw_rect(520, 320, 40, 40, "#40364f");
+            draw_rect(524, 324, 32, 32, "#57476a");
+            draw_rect(280, 400, 40, 40, "#40364f");
+            draw_rect(284, 404, 32, 32, "#57476a");
+            draw_rect(320, 400, 40, 40, "#40364f");
+            draw_rect(324, 404, 32, 32, "#57476a");
+            draw_rect(360, 400, 40, 40, "#40364f");
+            draw_rect(364, 404, 32, 32, "#57476a");
+            draw_rect(400, 400, 40, 40, "#40364f");
+            draw_rect(404, 404, 32, 32, "#57476a");
+
+            draw_rect(360, 360, 40, 40, "#9e3f46");
+            draw_rect(368, 368, 24, 24, "#e16b52");
+
+            aite (game[2] == 0) {
+                draw_rect(692, 448, 16, 24, "#f4cf58");
+                draw_rect(684, 452, 12, 12, "#f4cf58");
+            }
+
+            aite (game[3] == 0) {
+                draw_rect(685, 128, 30, 24, "#d99b38");
+                draw_rect(689, 132, 22, 16, "#f5ca55");
+            }
+
+            aite (game[2] == 1) {
+                draw_rect(720, 240, 40, 80, "#4c9b72");
+                draw_text(712, 228, "EXIT", 12, "#d8f5df");
+            } kakapothe {
+                draw_rect(720, 240, 40, 80, "#8c4a43");
+                draw_text(712, 228, "LOCKED", 11, "#f5d9d5");
+            }
+
+            draw_rect(game[4], 200, 30, 30, "#b64f68");
+            draw_rect(game[4] + 7, 207, 5, 5, "#fff0d8");
+            draw_rect(game[4] + 19, 207, 5, 5, "#fff0d8");
+
+            draw_rect(game[0], game[1], 26, 26, "#5bb8d5");
+            draw_rect(game[0] + 6, game[1] + 5, 5, 5, "#ffffff");
+            draw_rect(game[0] + 17, game[1] + 5, 5, 5, "#ffffff");
+
+            draw_rect(20, 20, 250, 44, "#20283a");
+            draw_text(32, 32, "HEALTH:", 16, "#ffffff");
+            draw_text(112, 32, to_padam(game[6]), 16, "#ff7777");
+            aite (game[2] == 1) {
+                draw_text(165, 32, "KEY: YES", 14, "#f4cf58");
+            } kakapothe {
+                draw_text(165, 32, "KEY: NO", 14, "#aaaaaa");
+            }
+            aite (game[3] == 1) {
+                draw_text(32, 76, "TREASURE FOUND - REACH THE EXIT", 15, "#f5ca55");
+            } kakapothe {
+                draw_text(32, 76, "FIND THE KEY AND THE TREASURE", 15, "#d8dced");
+            }
+            draw_text(20, 500, "WASD / ARROWS MOVE  |  FIND KEY + TREASURE  |  REACH EXIT", 11, "#d8dced");
+        } kakapothe {
+            clear("#101522");
+            aite (game[8] == 1) {
+                draw_text(270, 220, "TEMPLE ESCAPE", 34, "#f5ca55");
+                draw_text(270, 280, "YOU ESCAPED WITH THE TREASURE!", 19, "#ffffff");
+            } kakapothe {
+                draw_text(310, 220, "GAME OVER", 34, "#e16b72");
+                draw_text(270, 280, "THE TEMPLE CLAIMED ANOTHER EXPLORER.", 17, "#ffffff");
+            }
+            draw_text(300, 350, "Close the game window to finish.", 15, "#aab4c8");
+        }
+        present();
+    }
+
+    ivvu 0;
+}
+
+ankhe result = main();

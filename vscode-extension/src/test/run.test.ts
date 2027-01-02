@@ -47,7 +47,7 @@ test("buildTerminalCommand adds PowerShell call operator and safely quotes Windo
   const file = "C:\\Users\\Sai Kumar\\BABU $Tests\\test [1].babu";
   assert.equal(
     buildTerminalCommand(interpreter, file, "powershell"),
-    '& "C:\\Users\\Sai Kumar\\BABU & Tools\\babu.exe" "C:\\Users\\Sai Kumar\\BABU `$Tests\\test [1].babu"'
+    '& "C:\\Users\\Sai Kumar\\BABU & Tools\\babu.exe" run "C:\\Users\\Sai Kumar\\BABU `$Tests\\test [1].babu"'
   );
 });
 
@@ -58,17 +58,17 @@ test("buildTerminalCommand handles PowerShell quotes and backticks", () => {
       "C:\\BABU Tests\\test'babu.babu",
       "powershell"
     ),
-    '& "C:\\BABU ``Tools``\\babu`"quoted`".exe" "C:\\BABU Tests\\test\'babu.babu"'
+    '& "C:\\BABU ``Tools``\\babu`"quoted`".exe" run "C:\\BABU Tests\\test\'babu.babu"'
   );
 });
 
 test("buildTerminalCommand preserves Command Prompt and POSIX shell syntax", () => {
   assert.equal(
     buildTerminalCommand("C:\\BABU Tools\\babu.exe", "C:\\BABU Tests\\test.babu", "cmd"),
-    '"C:\\BABU Tools\\babu.exe" "C:\\BABU Tests\\test.babu"'
+    '"C:\\BABU Tools\\babu.exe" run "C:\\BABU Tests\\test.babu"'
   );
   assert.equal(
     buildTerminalCommand("/usr/local/BABU Tools/babu", "/tmp/BABU Tests/test.babu", "bash"),
-    "'/usr/local/BABU Tools/babu' '/tmp/BABU Tests/test.babu'"
+    "'/usr/local/BABU Tools/babu' run '/tmp/BABU Tests/test.babu'"
   );
 });

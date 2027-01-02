@@ -32,6 +32,11 @@ Version 1 includes primitive types, variables, expressions, arrays, functions, c
 ## Implementation architecture
 Keep source management, lexing, parsing, AST, semantic analysis, runtime, diagnostics, standard library, and CLI separated. The existing code may be an interpreter; do not introduce a compiler backend merely to satisfy terminology. Preserve compatibility where possible and make incremental, tested changes.
 
+The current C++ interpreter uses a direct evaluator. `babu check` uses validation-only evaluation rather than a dedicated semantic-analysis pass. It validates source and native argument values without executing output, interactive input, SDL window creation, event polling, or game input.
+
+## SDL3 text rendering
+The native `draw_text` host function currently uses `SDL_RenderDebugText`, which renders with SDL's debug font. It does not provide full Unicode or UTF-8 text rendering. Telugu text and other Unicode text must not be described as fully supported by this host function.
+
 ## Quality requirements
 - Exact Telugu diagnostics and stable codes.
 - Deterministic evaluation and diagnostic ordering.

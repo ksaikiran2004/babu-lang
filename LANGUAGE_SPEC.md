@@ -478,7 +478,7 @@ Parser implementation note: the grammar uses `expression` in a few contexts wher
 
 The executable name is `babu`. Required commands:
 - `babu run <file.babu>`: validate and execute.
-- `babu check <file.babu>`: validate without executing.
+- `babu check <file.babu>`: validate without executing program behavior.
 - `babu --version`: print version.
 - `babu --help`: print usage.
 
@@ -493,6 +493,8 @@ Exit codes:
 | 74 | Input/output file error |
 
 All explanatory CLI text must be Telugu. Command names, options, paths, and version identifiers remain unchanged. `--help` and `--version` output must be stable and tested.
+
+`babu check` uses validation-only evaluation. It validates syntax, declarations, types, calls, control-flow branches, and native argument values, but it does not execute program output, read interactive input, open an SDL window, poll SDL events, or process game input. It is not a dedicated separate semantic-analysis pass: it reuses the interpreter evaluator with validation-only behavior and sample values. A conforming implementation may use a dedicated semantic pass instead, but `babu check` must not execute program side effects.
 
 ## 17. Source locations and diagnostics
 

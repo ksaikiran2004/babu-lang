@@ -24,7 +24,7 @@
         "end": "\"",
         "patterns": [{
           "name": "constant.character.escape.babu",
-          "match": "\\\\(?:[nrt\\\\\"\\\\])"
+          "match": "\\\\(?:[nrt0\\\\\"']|u\\{[0-9A-Fa-f]{1,6}\\})"
         }]
       }]
     },
@@ -35,7 +35,7 @@
         "end": "'",
         "patterns": [{
           "name": "constant.character.escape.babu",
-          "match": "\\\\(?:[nrt\\\\\"'])"
+          "match": "\\\\(?:[nrt0\\\\\"']|u\\{[0-9A-Fa-f]{1,6}\\})"
         }]
       }]
     },
@@ -48,7 +48,7 @@
     "keywords": {
       "patterns": [{
         "name": "keyword.control.babu",
-        "match": "\\b(?:nijam|abaddham|sunyam|stiram|aite|kakapothe|unnanta_varaku|cheyi|prati|aapu|konasaagu|ennuko|sandarbham|saadharanam|kriya|ivvu|chupi|pampu|read_line|to_ankhe|to_baagam|to_pedda_baagam|to_padam|length|substring|contains)\\b"
+        "match": "\\b(?:nijam|abaddham|sunyam|stiram|aite|kakapothe|unnanta_varaku|cheyi|prati|aapu|konasaagu|ennuko|sandarbham|saadharanam|kriya|ivvu|chupi|pampu|read_line|to_ankhe|to_baagam|to_pedda_baagam|to_padam|length|substring|contains|game_open|game_next_frame|key_down|clear|draw_rect|draw_text|present)\\b"
       }]
     },
     "types": {

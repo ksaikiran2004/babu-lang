@@ -88,10 +88,14 @@ async function activate(context) {
     const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
     const interpreter = (0, run_1.resolveInterpreterPath)(configuration.get("interpreterPath", ""), workspaceRoot, context.extensionPath);
     const configuredServer = configuration.get("lspServerPath", "");
-    const defaultServer = path.join(context.extensionPath, "..", "tools", process.platform === "win32" ? "babu-lsp.exe" : "babu-lsp");
-    const serverPath = configuredServer || defaultServer;
+    const serverName = process.platform === "win32" ? "babu-lsp.exe" : "babu-lsp";
+    const packagedServer = path.join(context.extensionPath, "bin", serverName);
+    const repositoryServer = path.join(context.extensionPath, "..", "tools", serverName);
+    const serverPath = configuredServer ||
+        [packagedServer, repositoryServer].find(candidate => fs.existsSync(candidate)) ||
+        "";
     if (!fs.existsSync(serverPath)) {
-        vscode.window.showWarningMessage("BABU-LSP not found. Build it with 'make lsp'. Run button remains available.");
+        vscode.window.showWarningMessage("BABU-LSP not found. Build it with 'make lsp' or package the extension with the server.");
         return;
     }
     if (!interpreter) {

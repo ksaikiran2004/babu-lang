@@ -1,0 +1,28 @@
+game_open(800, 600, "BABU Graphics Test");
+game_open(800, 600, "BABU Graphics Test");
+
+ankhe x = 100;
+ankhe y = 100;
+
+unnanta_varaku(game_next_frame()) {
+    aite(key_down("ESCAPE")) {
+        aapu;
+    }
+    aite(key_down("W") || key_down("UP")) {
+        y -= 4;
+    }
+    aite(key_down("S") || key_down("DOWN")) {
+        y += 4;
+    }
+    aite(key_down("A") || key_down("LEFT")) {
+        x -= 4;
+    }
+    aite(key_down("D") || key_down("RIGHT")) {
+        x += 4;
+    }
+
+    clear("#111522");
+    draw_rect(x, y, 40, 40, "#f5c542");
+    draw_text(20, 20, "WASD / arrows move; Escape exits", 16, "#ffffff");
+    present();
+}

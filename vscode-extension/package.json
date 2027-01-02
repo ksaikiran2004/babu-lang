@@ -92,7 +92,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "npm run compile && node --test out/test/run.test.js",
-    "package": "vsce package"
+    "package": "node scripts/package-extension.js"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"

@@ -154,6 +154,6 @@ Other documents may contain historical context or implementation-only details. I
 
 ## Copyright & License
 
-Copyright (c) 2027 Kashett Sai Kiran. All Rights Reserved.
+Copyright (c) 2027 Kashetty Sai Kiran. All Rights Reserved.
 
 Unauthorized copying, modification, distribution, or use of this software, via any medium, is strictly prohibited without prior written permission from the author.

@@ -4,43 +4,45 @@ BABU-Lang is a Telugu-inspired programming language invented and developed by **
 
 ## Current status
 
-BABU-Lang is currently an experimental C++17 interpreter MVP. It is not production-ready, is not a complete compiler, and cannot yet be installed as an independent BABU-Lang distribution.
+BABU-Lang V1 implementation milestone is complete. The repository now contains a C++17 interpreter with the core Version 1 language implementation, SDL3 native graphics runtime, C++ JSON-RPC language server, and VS Code extension.
 
-The repository currently demonstrates:
+The current interpreter implements:
 
-- lexer and parser/evaluator implementation
-- integer, floating-point, and string literals
-- mutable variables and constants in legacy MVP syntax
-- arithmetic and string concatenation
-- `kriya` functions
-- `pampu` return values
-- `chupi(...)` output
-- UTF-8 strings, including Telugu text
-- basic source-location diagnostics
-- a one-file command-line interface
-- a C++ JSON-RPC language server for current-MVP diagnostics, completion, hover and definitions
-- a VS Code extension with `.babu` recognition, syntax highlighting, LSP support and a real Run button
+- V1 explicit typed declarations and `stiram` constants
+- V1 primitive types: `nijama`, `ankhe`, `baagam`, `pedda_baagam`, `akshar`, `padam`, and `khaali`
+- V1 literals, arithmetic, comparisons, boolean logic, assignment, arrays and array aliasing
+- `aite`, `kakapothe`, `unnanta_varaku`, `cheyi`, `prati`, `ennuko`, `aapu`, and `konasaagu`
+- `kriya` functions, parameters, exact argument types, `ivvu`, recursion, scope and no-shadowing rules
+- UTF-8 source strings, Unicode scalar indexing, escapes and exact source locations
+- `chupi`, `read_line`, conversions, string functions and array length/index behavior
+- exact Telugu diagnostics from [DIAGNOSTICS.md](DIAGNOSTICS.md)
+- `babu run`, `babu check`, `babu --version`, and `babu --help`
+- native SDL3 functions for window creation, frame updates, keyboard input, clearing, rectangles, debug text and presentation
+- LSP completion, hover, go-to-definition and diagnostics
+- VS Code `.babu` recognition, syntax highlighting, Run command, Ctrl+F5, context-menu Run and file icon
+- Temple Escape showcase game using BABU-Lang logic and SDL3 native functions
 
-Conditions, loops, collections, comments, input, modules, classes, a standard library, AST/IR stages, native compilation, standalone distribution, language-server tooling, BABU Studio and regional-language expansion are not implemented.
+The authoritative normative Version 1 contract is [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md), with [STANDARD_LIBRARY.md](STANDARD_LIBRARY.md) and [DIAGNOSTICS.md](DIAGNOSTICS.md) governing built-ins and diagnostics.
 
-The authoritative normative Version 1 language contract is [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md). The current C++ interpreter is an older MVP and does not implement that full V1 contract. [docs/mvp-syntax.md](docs/mvp-syntax.md) records current interpreter behavior only.
+The current C++ interpreter is a direct evaluator rather than a complete compiler or formal AST/semantic-analysis pipeline. `babu check` uses validation-only evaluation rather than a separate semantic-analysis pass. The project is also not a standalone BABU-Lang distribution or production-ready compiler. These are current implementation boundaries, not missing V1 control-flow or type-system features.
 
-## Build and run the MVP
+Future work includes a formal AST/semantic-analysis architecture, standalone runtime/compiler distribution, modules/classes, BABU-Lang Studio, and regional-language expansion.
 
-The only build prerequisite is a C++17 compiler such as `g++` and GNU Make,
-both available in GitHub Codespaces. From the repository root:
+## Build and run V1
+
+The current build requires a C++17 compiler, GNU Make, SDL3 development files and `pkg-config`. On Windows, the supported toolchain is MSYS2 UCRT64 with SDL3 installed through UCRT64.
+
+From the repository root:
 
 ```sh
 make
-./babu examples/greeting.babu
-./babu examples/addition.babu
+./babu run examples/greeting.babu
+./babu run examples/addition.babu
+./babu check games/temple_escape.babu
 make test
 ```
 
-`make` builds the `babu` executable. It accepts one `.babu` source file and
- prints output to the terminal. The greeting command prints `Namaste
- Hyderabad`; the addition command prints `7 + 5 = 12`. `make test` runs the
- complete regression and demo suite.
+`make` builds the `babu` executable. `babu run <file.babu>` validates and executes a program. `babu check <file.babu>` validates without executing program behavior. `make test` runs the complete interpreter, lexer, check-side-effect and demo suite.
 
  Build the language server:
 
@@ -67,7 +69,7 @@ make test
 
  Install the generated `vscode-extension/babu-lang-0.1.0.vsix` in VS Code. Open a `.babu` file and use the visible Run button, Ctrl+F5, or right-click Run.
 
-The following shows agreed declarations, constants, and output syntax. It does not claim that the current interpreter accepts these declarations:
+The following is valid V1 syntax:
 
 ```babu
 padam peru = "Sai";
@@ -79,9 +81,7 @@ stiram ankhe MAX = 100;
 chupi("నమస్కారం");
 ```
 
-The current parser does not yet support these explicit type declarations or `stiram` as a modifier before a typed declaration. It instead accepts older inferred-declaration syntax. That is legacy implementation behavior, not syntax to preserve: `astiram` must not be supported by the new language, and existing examples and tests using it are to be migrated.
-
-See [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md), [STANDARD_LIBRARY.md](STANDARD_LIBRARY.md), and [DIAGNOSTICS.md](DIAGNOSTICS.md) for the normative V1 contract. Current interpreter behavior is documented in [docs/mvp-syntax.md](docs/mvp-syntax.md).
+See [LANGUAGE_SPEC.md](LANGUAGE_SPEC.md), [STANDARD_LIBRARY.md](STANDARD_LIBRARY.md), and [DIAGNOSTICS.md](DIAGNOSTICS.md) for the normative V1 contract. [docs/mvp-syntax.md](docs/mvp-syntax.md) records historical MVP behavior only and is not normative.
 
 ## Purpose and vision
 
@@ -121,7 +121,7 @@ The approved design boundaries are:
 6. Implementation-independent design: specify language behavior independently of compiler internals wherever practical.
 7. Telugu identity without premature assumptions: develop a deliberate Telugu-inspired identity without prematurely deciding how it must appear in syntax or vocabulary.
 
-These principles and boundaries are the approved design foundation for BABU. Beyond the specifically agreed declaration types and keywords, detailed grammar, type rules, memory management, runtime architecture, and execution backend remain unresolved.
+These principles and boundaries are the approved design foundation for BABU. Version 1 grammar, types, control flow, functions, arrays, standard library and diagnostics are defined by the root normative documents above. Future-version features remain subject to explicit language-version decisions.
 
 ## Repository documentation
 
@@ -148,9 +148,9 @@ Other documents may contain historical context or implementation-only details. I
 
 ## Notes
 
-- The sample program in [examples/hello.babu](examples/hello.babu) demonstrates MVP behavior and is not a normative language specification.
-- Syntax beyond the decisions recorded in `LANGUAGE_SPEC.md` remains subject to explicit maintainer review.
-- This project is experimental and should not be treated as production-ready software.
+- [examples/greeting.babu](examples/greeting.babu) and [examples/addition.babu](examples/addition.babu) demonstrate V1 programs.
+- [games/temple_escape.babu](games/temple_escape.babu) demonstrates playable SDL3 graphics, keyboard input, game state and win/lose behavior in BABU-Lang.
+- The current interpreter is a direct evaluator and is not a production-ready compiler or standalone runtime.
 
 ## Copyright & License
 
